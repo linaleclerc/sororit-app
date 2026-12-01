@@ -1,6 +1,6 @@
 # SororIT, la plateforme
 
-Code de la vraie plateforme SororIT, hébergée sur Cloudflare (Pages pour le site, Functions pour le serveur, D1 pour la base de données).
+Code de la vraie plateforme SororIT, hébergée sur Cloudflare Workers (les pages du site, le serveur et la base de données D1 au même endroit).
 
 ## Où en est le projet
 
@@ -12,7 +12,8 @@ Code de la vraie plateforme SororIT, hébergée sur Cloudflare (Pages pour le si
 
 ```
 public/          pages du site (HTML, CSS, JavaScript du navigateur)
-functions/api/   le serveur : chaque fichier est une adresse /api/...
+functions/api/   le serveur : chaque fichier gère une adresse /api/...
+src/worker.js    point d'entrée : relie chaque adresse /api/... à son fichier
 src/lib/         code partagé par le serveur (sécurité, e-mails, sessions...)
 migrations/      création des tables de la base de données
 wrangler.toml    configuration Cloudflare
@@ -20,15 +21,14 @@ wrangler.toml    configuration Cloudflare
 
 ## Mettre le site en ligne (une seule fois)
 
-1. **Créer la base de données.** Dans le tableau de bord Cloudflare, va dans *Storage & Databases*, puis *D1 SQL Database*, et crée une base nommée `sororit`. Copie son identifiant (Database ID) et remplace `A-REMPLACER-PAR-L-ID-DE-TA-BASE-D1` dans `wrangler.toml`.
-2. **Créer les tables.** Ouvre la base, onglet *Console*, colle tout le contenu de `migrations/0001_comptes.sql` et exécute-le.
-3. **Créer le site.** Va dans *Workers & Pages*, *Create*, onglet *Pages*, puis *Connect to Git*, et choisis le dépôt `sororit-app`. Dans les réglages de build, laisse la commande de build vide et indique `public` comme dossier de sortie.
-4. **Ajouter les secrets.** Dans le projet Pages, *Settings*, puis *Variables and Secrets*, ajoute en type *Secret* :
+1. **Créer la base de données.** Dans le tableau de bord Cloudflare, *Stockage et bases de données*, puis *Base de données SQLite D1*, crée une base nommée `sororit` et copie son identifiant dans `wrangler.toml` (c'est déjà fait).
+2. **Créer les tables.** Dans l'onglet *Console* de la base, exécute le contenu de `migrations/0001_comptes.sql` (sans les lignes de commentaire qui commencent par `--`).
+3. **Créer le Worker.** Dans *Workers & Pages*, *Créer une application*, *Depuis le dépôt Git*, *Continuer avec GitHub*, choisis le dépôt `sororit-app`. Laisse la commande de build vide et la commande de déploiement `npx wrangler deploy`.
+4. **Ajouter les secrets.** Dans le Worker, *Paramètres*, puis *Variables et secrets*, ajoute en type *Secret* :
    - `CLE_PIECES` : la clé qui chiffre les pièces d'identité. Pour la créer, ouvre la console de ton navigateur (F12) et tape `btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))`. Ne la partage avec personne.
    - `BREVO_API_KEY` : voir plus bas.
    - `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` : voir plus bas.
-5. **Redéployer** (onglet *Deployments*, *Retry deployment*) pour que les secrets soient pris en compte.
-6. **Créer ton compte admin** : inscris-toi sur le site avec l'adresse indiquée dans `ADMIN_EMAIL` (dans `wrangler.toml`). Ce compte est validé automatiquement et a accès à l'espace admin.
+5. **Créer ton compte admin** : inscris-toi sur le site avec l'adresse indiquée dans `ADMIN_EMAIL` (dans `wrangler.toml`). Ce compte est validé automatiquement et a accès à l'espace admin.
 
 Ensuite, chaque modification envoyée sur GitHub met le site à jour toute seule.
 
@@ -38,7 +38,7 @@ Crée un compte gratuit sur brevo.com, puis dans *Senders, Domains & Dedicated I
 
 ## La connexion Google
 
-Dans console.cloud.google.com, crée un projet, configure l'*écran de consentement OAuth* (type externe, nom SororIT), puis dans *Identifiants*, crée un *ID client OAuth* de type *Application Web*. Dans *URI de redirection autorisés*, ajoute `https://TON-PROJET.pages.dev/api/auth/google/retour`. Copie l'ID client et le code secret dans les secrets Cloudflare.
+Dans console.cloud.google.com, crée un projet, configure l'*écran de consentement OAuth* (type externe, nom SororIT), puis dans *Identifiants*, crée un *ID client OAuth* de type *Application Web*. Dans *URI de redirection autorisés*, ajoute `https://sororit-app.TON-COMPTE.workers.dev/api/auth/google/retour`. Copie l'ID client et le code secret dans les secrets Cloudflare.
 
 ## Tester sur ton ordinateur
 

@@ -1,6 +1,13 @@
-name = "sororit"
+name = "sororit-app"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
-pages_build_output_dir = "public"
+
+# Pages du site (HTML, CSS, JS du navigateur), servies directement par Cloudflare.
+# Les adresses /api/... passent par le Worker (src/worker.js).
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
