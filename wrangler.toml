@@ -5,7 +5,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "sororit"
-database_id = "A-REMPLACER-PAR-L-ID-DE-TA-BASE-D1"
+database_id = "73f9d6cd-b405-48fd-a4a6-0bbe0e995d10"
 migrations_dir = "migrations"
 
 [vars]
