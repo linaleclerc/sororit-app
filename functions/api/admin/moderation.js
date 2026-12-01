@@ -4,6 +4,8 @@
 import { json, erreur, lireJson, maintenant, nouvelId } from '../../../src/lib/outils.js';
 import { MOTIFS_SIGNALEMENT } from '../../../src/lib/communaute.js';
 
+const TABLES = { publication: 'publications', commentaire: 'commentaires', opportunite: 'opportunites', evenement: 'evenements' };
+
 async function journal(env, adminId, action, cible, details = null) {
   await env.DB.prepare('INSERT INTO journal_admin (id, admin_id, action, cible_id, details, le) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(nouvelId(), adminId, action, cible, details, maintenant()).run();
@@ -17,10 +19,16 @@ export async function listerSignalements({ request, env }) {
          WHEN 'publication' THEN (SELECT p.titre || char(10) || p.contenu FROM publications p WHERE p.id = s.cible_id)
          WHEN 'commentaire' THEN (SELECT c.contenu FROM commentaires c WHERE c.id = s.cible_id)
          WHEN 'membre' THEN (SELECT m.prenom || ' (' || m.email || ')' FROM utilisatrices m WHERE m.id = s.cible_id)
+         WHEN 'opportunite' THEN (SELECT o.titre || ' · ' || o.organisation || char(10) || o.description FROM opportunites o WHERE o.id = s.cible_id)
+         WHEN 'evenement' THEN (SELECT e.titre || char(10) || e.description FROM evenements e WHERE e.id = s.cible_id)
+         WHEN 'conversation' THEN (SELECT GROUP_CONCAT(x.ligne, char(10)) FROM (SELECT um.prenom || ' : ' || m.contenu AS ligne FROM messages m JOIN utilisatrices um ON um.id = m.auteur_id WHERE m.conversation_id = s.cible_id AND m.auteur_id != s.auteur_id ORDER BY m.cree_le DESC LIMIT 10) x)
        END AS contenu_cible,
        CASE s.type
          WHEN 'publication' THEN (SELECT p.auteur_id FROM publications p WHERE p.id = s.cible_id)
          WHEN 'commentaire' THEN (SELECT c.auteur_id FROM commentaires c WHERE c.id = s.cible_id)
+         WHEN 'opportunite' THEN (SELECT o.auteur_id FROM opportunites o WHERE o.id = s.cible_id)
+         WHEN 'evenement' THEN (SELECT e.auteur_id FROM evenements e WHERE e.id = s.cible_id)
+         WHEN 'conversation' THEN (SELECT CASE WHEN c.demandeuse_id = s.auteur_id THEN c.destinataire_id ELSE c.demandeuse_id END FROM conversations c WHERE c.id = s.cible_id)
          ELSE s.cible_id
        END AS autrice_id
      FROM signalements s JOIN utilisatrices u ON u.id = s.auteur_id
@@ -51,9 +59,12 @@ export async function traiterSignalement({ request, params, env, data }) {
   if (c?.action === 'retirer') {
     if (s.type === 'publication') requetes.push(env.DB.prepare('UPDATE publications SET masquee = 1 WHERE id = ?').bind(s.cible_id));
     else if (s.type === 'commentaire') requetes.push(env.DB.prepare('UPDATE commentaires SET masque = 1 WHERE id = ?').bind(s.cible_id));
+    else if (s.type === 'opportunite') requetes.push(env.DB.prepare('UPDATE opportunites SET masquee = 1 WHERE id = ?').bind(s.cible_id));
+    else if (s.type === 'evenement') requetes.push(env.DB.prepare('UPDATE evenements SET masquee = 1 WHERE id = ?').bind(s.cible_id));
   } else if (c?.action === 'suspendre') {
     const autrice = s.type === 'membre' ? s.cible_id
-      : (await env.DB.prepare(`SELECT auteur_id FROM ${s.type === 'publication' ? 'publications' : 'commentaires'} WHERE id = ?`).bind(s.cible_id).first())?.auteur_id;
+      : s.type === 'conversation' ? (await env.DB.prepare('SELECT CASE WHEN demandeuse_id = ?2 THEN destinataire_id ELSE demandeuse_id END AS auteur_id FROM conversations WHERE id = ?1').bind(s.cible_id, s.auteur_id).first())?.auteur_id
+      : (await env.DB.prepare(`SELECT auteur_id FROM ${TABLES[s.type]} WHERE id = ?`).bind(s.cible_id).first())?.auteur_id;
     if (!autrice) return erreur('Autrice introuvable.', 404);
     if (autrice === data.utilisatrice.id) return erreur('Tu ne peux pas suspendre ton propre compte.');
     requetes.push(env.DB.prepare("UPDATE utilisatrices SET statut = 'suspendue', maj_le = ? WHERE id = ? AND role != 'admin'").bind(now, autrice));

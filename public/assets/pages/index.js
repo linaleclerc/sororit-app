@@ -4,3 +4,10 @@ import { moi, pageSelonStatut } from '../commun.js';
 moi().then((r) => {
   if (r.connectee) location.replace(pageSelonStatut(r.utilisatrice));
 }).catch(() => {});
+
+if (new URLSearchParams(location.search).get('compte-supprime')) {
+  const m = document.createElement('div');
+  m.className = 'message succes';
+  m.textContent = 'Ton compte et toutes tes données ont été supprimés. Merci d\'avoir fait partie de SororIT.';
+  document.querySelector('.carte').prepend(m);
+}

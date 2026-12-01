@@ -31,7 +31,7 @@ export const MOTIFS_SIGNALEMENT = {
   autre: 'Autre',
 };
 
-const COULEURS = ['#b08aca', '#ad9070', '#d6a1bb', '#81abc2', '#88d588', '#bf85bf', '#c96b93', '#7d8fd1', '#e0a458', '#6fb5a8'];
+export const COULEURS = ['#b08aca', '#ad9070', '#d6a1bb', '#81abc2', '#88d588', '#bf85bf', '#c96b93', '#7d8fd1', '#e0a458', '#6fb5a8'];
 
 export function couleurPour(id) {
   let h = 0;

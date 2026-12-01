@@ -22,6 +22,9 @@ import * as adminDecision from '../functions/api/admin/dossiers/[id]/decision.js
 import * as communaute from '../functions/api/communaute.js';
 import * as profil from '../functions/api/profil.js';
 import * as moderation from '../functions/api/admin/moderation.js';
+import * as agenda from '../functions/api/agenda.js';
+import * as echanges from '../functions/api/echanges.js';
+import * as compte from '../functions/api/compte.js';
 import { erreur } from './lib/outils.js';
 
 // Chaque route : un chemin (avec :id pour une partie variable) et son fichier.
@@ -55,6 +58,22 @@ const ROUTES = [
   ['/api/profil', { onRequestGet: profil.monProfil, onRequestPost: profil.modifierProfil }],
   ['/api/activite', { onRequestGet: profil.monActivite }],
   ['/api/membres/:id', { onRequestGet: profil.profilMembre }],
+  // Étape 3 : opportunités et événements
+  ['/api/opportunites', { onRequestGet: agenda.listerOpportunites, onRequestPost: agenda.creerOpportunite }],
+  ['/api/opportunites/:id/supprimer', { onRequestPost: agenda.supprimerOpportunite }],
+  ['/api/evenements', { onRequestGet: agenda.listerEvenements, onRequestPost: agenda.creerEvenement }],
+  ['/api/evenements/:id/participer', { onRequestPost: agenda.participer }],
+  ['/api/evenements/:id/supprimer', { onRequestPost: agenda.supprimerEvenement }],
+  // Étape 4 : messages privés et compte
+  ['/api/echanges', { onRequestGet: echanges.listerConversations, onRequestPost: echanges.demander }],
+  ['/api/echanges/compteur', { onRequestGet: echanges.compteur }],
+  ['/api/echanges/:id', { onRequestGet: echanges.lireConversation }],
+  ['/api/echanges/:id/messages', { onRequestPost: echanges.envoyer }],
+  ['/api/echanges/:id/repondre', { onRequestPost: echanges.repondreDemande }],
+  ['/api/echanges/:id/masquer', { onRequestPost: echanges.masquer }],
+  ['/api/membres/:id/bloquer', { onRequestPost: echanges.bloquer }],
+  ['/api/compte/export', { onRequestGet: compte.exporter }],
+  ['/api/compte/supprimer', { onRequestPost: compte.supprimer }],
   ['/api/admin/signalements', { onRequestGet: moderation.listerSignalements }],
   ['/api/admin/signalements/:id/traiter', { onRequestPost: moderation.traiterSignalement }],
   ['/api/admin/publications/:id/une', { onRequestPost: moderation.basculerUne }],

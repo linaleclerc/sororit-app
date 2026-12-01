@@ -5,6 +5,7 @@ import { limiter } from '../../src/lib/securite.js';
 import {
   CATEGORIES, MOTIFS_SIGNALEMENT, exigerMembre, nettoyerTags, SELECT_PUBLICATION, vuePublication, couleurPour,
 } from '../../src/lib/communaute.js';
+import { CONTRATS, MODES, FORMATS, THEMES } from './agenda.js';
 
 const PAR_PAGE = 20;
 
@@ -183,17 +184,23 @@ export async function enregistrer({ params, env, data }) {
 }
 
 // ---------- Tendances : sujets les plus utilisés sur 48 h, sans chiffres ----------
-export async function tendances({ env, data }) {
+export async function tendances({ request, env, data }) {
   const refus = exigerMembre(data);
   if (refus) return refus;
-  const { results } = await env.DB.prepare(
-    `SELECT p.tags FROM publications p JOIN utilisatrices u ON u.id = p.auteur_id AND u.statut = 'validee'
-     WHERE p.masquee = 0 AND p.tags != '' AND p.cree_le > ? LIMIT 500`
-  ).bind(new Date(Date.now() - 48 * 3_600_000).toISOString()).all();
-  const compte = new Map();
-  for (const r of results) for (const t of r.tags.split(',')) if (t) compte.set(t, (compte.get(t) || 0) + 1);
-  const top = [...compte.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
-  return json({ tags: top });
+  const max = Math.min(15, parseInt(new URL(request.url).searchParams.get('max') || '8', 10) || 8);
+  const compter = async (heures) => {
+    const { results } = await env.DB.prepare(
+      `SELECT p.tags FROM publications p JOIN utilisatrices u ON u.id = p.auteur_id AND u.statut = 'validee'
+       WHERE p.masquee = 0 AND p.tags != '' AND p.cree_le > ? LIMIT 1000`
+    ).bind(new Date(Date.now() - heures * 3_600_000).toISOString()).all();
+    const compte = new Map();
+    for (const r of results) for (const t of r.tags.split(',')) if (t) compte.set(t, (compte.get(t) || 0) + 1);
+    return [...compte.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  };
+  // Les sujets des dernières 48 h d'abord. S'il y en a peu, on complète avec ceux de la semaine.
+  let tags = await compter(48);
+  if (tags.length < max) tags = [...new Set([...tags, ...(await compter(24 * 7))])];
+  return json({ tags: tags.slice(0, max) });
 }
 
 // ---------- Signalements ----------
@@ -205,8 +212,12 @@ export async function signaler({ request, env, data }) {
   const type = c?.type;
   const cible = texte(c?.id, 60);
   const motif = MOTIFS_SIGNALEMENT[c?.motif] ? c.motif : null;
-  if (!['publication', 'commentaire', 'membre'].includes(type) || !cible) return erreur('Signalement invalide.');
+  if (!['publication', 'commentaire', 'membre', 'opportunite', 'evenement', 'conversation'].includes(type) || !cible) return erreur('Signalement invalide.');
   if (!motif) return erreur('Choisis un motif.');
+  if (type === 'conversation') {
+    const conv = await env.DB.prepare('SELECT 1 AS x FROM conversations WHERE id = ? AND (demandeuse_id = ? OR destinataire_id = ?)').bind(cible, moi.id, moi.id).first();
+    if (!conv) return erreur('Discussion introuvable.', 404);
+  }
   if (!(await limiter(env, `signaler:${moi.id}`, 20, 60))) return erreur('Trop de signalements, réessaie plus tard.', 429);
   await env.DB.prepare(
     `INSERT INTO signalements (id, type, cible_id, auteur_id, motif, details, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -218,5 +229,5 @@ export async function signaler({ request, env, data }) {
 export function listes({ data }) {
   const refus = exigerMembre(data);
   if (refus) return refus;
-  return json({ categories: CATEGORIES, motifs: MOTIFS_SIGNALEMENT, domaines: DOMAINES });
+  return json({ categories: CATEGORIES, motifs: MOTIFS_SIGNALEMENT, domaines: DOMAINES, contrats: CONTRATS, modes: MODES, formats: FORMATS, themes: THEMES });
 }

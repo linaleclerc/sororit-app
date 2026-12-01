@@ -1,9 +1,0 @@
-CREATE TABLE profils (utilisatrice_id TEXT PRIMARY KEY REFERENCES utilisatrices(id) ON DELETE CASCADE, parcours TEXT, ville TEXT, ecole TEXT, statut_recherche TEXT, bio TEXT, cherche TEXT, propose TEXT, competences TEXT, messages_autorises INTEGER NOT NULL DEFAULT 1, couleur TEXT, maj_le TEXT NOT NULL);
-CREATE TABLE publications (id TEXT PRIMARY KEY, auteur_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, categorie TEXT NOT NULL, domaine TEXT, titre TEXT NOT NULL, contenu TEXT NOT NULL, tags TEXT, a_la_une_le TEXT, masquee INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL, maj_le TEXT NOT NULL);
-CREATE INDEX idx_publications_date ON publications(cree_le);
-CREATE INDEX idx_publications_auteur ON publications(auteur_id);
-CREATE TABLE commentaires (id TEXT PRIMARY KEY, publication_id TEXT NOT NULL REFERENCES publications(id) ON DELETE CASCADE, auteur_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, contenu TEXT NOT NULL, masque INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL);
-CREATE INDEX idx_commentaires_publication ON commentaires(publication_id);
-CREATE TABLE soutiens (publication_id TEXT NOT NULL REFERENCES publications(id) ON DELETE CASCADE, utilisatrice_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, cree_le TEXT NOT NULL, PRIMARY KEY (publication_id, utilisatrice_id));
-CREATE TABLE enregistrements (publication_id TEXT NOT NULL REFERENCES publications(id) ON DELETE CASCADE, utilisatrice_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, cree_le TEXT NOT NULL, PRIMARY KEY (publication_id, utilisatrice_id));
-CREATE TABLE signalements (id TEXT PRIMARY KEY, type TEXT NOT NULL, cible_id TEXT NOT NULL, auteur_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, motif TEXT NOT NULL, details TEXT, statut TEXT NOT NULL DEFAULT 'ouvert', cree_le TEXT NOT NULL, traite_le TEXT, UNIQUE (type, cible_id, auteur_id));

@@ -1,7 +1,8 @@
 // Profil de la membre connectée, profils publics des autres membres, activité privée.
 
 import { json, erreur, lireJson, texte, maintenant, DOMAINES } from '../../src/lib/outils.js';
-import { STATUTS_RECHERCHE, exigerMembre, couleurPour, CATEGORIES } from '../../src/lib/communaute.js';
+import { relation } from './echanges.js';
+import { STATUTS_RECHERCHE, exigerMembre, couleurPour, CATEGORIES, COULEURS } from '../../src/lib/communaute.js';
 
 async function chargerProfil(env, id) {
   const u = await env.DB.prepare(
@@ -31,7 +32,7 @@ async function chargerProfil(env, id) {
 export async function monProfil({ env, data }) {
   const refus = exigerMembre(data);
   if (refus) return refus;
-  return json({ profil: await chargerProfil(env, data.utilisatrice.id), statuts: STATUTS_RECHERCHE, domaines: DOMAINES });
+  return json({ profil: await chargerProfil(env, data.utilisatrice.id), statuts: STATUTS_RECHERCHE, domaines: DOMAINES, couleurs: COULEURS });
 }
 
 export async function modifierProfil({ request, env, data }) {
@@ -50,16 +51,16 @@ export async function modifierProfil({ request, env, data }) {
   await env.DB.batch([
     env.DB.prepare('UPDATE utilisatrices SET prenom = ?, maj_le = ? WHERE id = ?').bind(prenom, now, moi.id),
     env.DB.prepare(
-      `INSERT INTO profils (utilisatrice_id, parcours, ville, ecole, statut_recherche, bio, cherche, propose, competences, messages_autorises, maj_le)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO profils (utilisatrice_id, parcours, ville, ecole, statut_recherche, bio, cherche, propose, competences, messages_autorises, couleur, maj_le)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(utilisatrice_id) DO UPDATE SET parcours = excluded.parcours, ville = excluded.ville, ecole = excluded.ecole,
          statut_recherche = excluded.statut_recherche, bio = excluded.bio, cherche = excluded.cherche, propose = excluded.propose,
-         competences = excluded.competences, messages_autorises = excluded.messages_autorises, maj_le = excluded.maj_le`
+         competences = excluded.competences, messages_autorises = excluded.messages_autorises, couleur = excluded.couleur, maj_le = excluded.maj_le`
     ).bind(
       moi.id, texte(c.parcours, 100) || null, texte(c.ville, 80) || null, texte(c.ecole, 100) || null,
       STATUTS_RECHERCHE[c.statutRecherche] ? c.statutRecherche : null,
       texte(c.bio, 300) || null, texte(c.cherche, 400) || null, texte(c.propose, 400) || null,
-      competences.join(',') || null, c.messagesAutorises === false ? 0 : 1, now
+      competences.join(',') || null, c.messagesAutorises === false ? 0 : 1, COULEURS.includes(c.couleur) ? c.couleur : null, now
     ),
     env.DB.prepare('DELETE FROM domaines_utilisatrice WHERE utilisatrice_id = ?').bind(moi.id),
     ...domaines.map((d) => env.DB.prepare('INSERT INTO domaines_utilisatrice (utilisatrice_id, domaine) VALUES (?, ?)').bind(moi.id, d)),
@@ -74,7 +75,9 @@ export async function profilMembre({ params, env, data }) {
   const p = await chargerProfil(env, params.id);
   if (!p || p.statutCompte !== 'validee') return erreur('Membre introuvable.', 404);
   delete p.statutCompte;
-  return json({ profil: p });
+  const rel = await relation(env, data.utilisatrice.id, p.id);
+  p.peutDemander = p.messagesAutorises && !rel.bloque && !rel.conversationId;
+  return json({ profil: p, relation: rel });
 }
 
 // Activité privée : visible uniquement par l'autrice.

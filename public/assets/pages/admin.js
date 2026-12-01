@@ -120,7 +120,7 @@ function carteDossier(d) {
 }
 
 // ---------- Signalements ----------
-const TYPES = { publication: 'Publication signalée', commentaire: 'Réponse signalée', membre: 'Profil signalé' };
+const TYPES = { publication: 'Publication signalée', commentaire: 'Réponse signalée', membre: 'Profil signalé', opportunite: 'Offre signalée', evenement: 'Événement signalé', conversation: 'Messages privés signalés' };
 function carteSignalement(s) {
   const carte = el('article', 'pub-post-card');
   const tete = el('div', 'pub-post-header');
@@ -138,7 +138,7 @@ function carteSignalement(s) {
     carte.remove();
   };
   actions.append(bouton('btn-light', 'Rien à signaler', traiter('ignorer', 'Signalement classé')));
-  if (s.type !== 'membre') actions.append(bouton('btn-danger', 'Retirer le contenu', traiter('retirer', 'Contenu retiré')));
+  if (!['membre', 'conversation'].includes(s.type)) actions.append(bouton('btn-danger', 'Retirer le contenu', traiter('retirer', 'Contenu retiré')));
   actions.append(bouton('btn-danger', 'Suspendre le compte', async (b) => {
     if (!confirm('Suspendre ce compte ? La personne sera déconnectée et ses publications ne seront plus visibles.')) return;
     await traiter('suspendre', 'Compte suspendu')(b);
