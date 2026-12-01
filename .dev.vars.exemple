@@ -1,0 +1,12 @@
+# Copie ce fichier en .dev.vars pour tester en local. Ne le mets JAMAIS sur GitHub.
+
+# Clé de chiffrement des pièces d'identité (32 octets en base64).
+# Pour en générer une : node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+CLE_PIECES=
+
+# Clé API Brevo (facultative en local : sans elle, les e-mails s'affichent dans le terminal).
+BREVO_API_KEY=
+
+# Connexion Google (facultative en local).
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

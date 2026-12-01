@@ -1,0 +1,15 @@
+{
+  "name": "sororit-app",
+  "version": "0.1.0",
+  "description": "Plateforme SororIT",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:local": "wrangler d1 migrations apply sororit --local",
+    "db:distant": "wrangler d1 migrations apply sororit --remote",
+    "deployer": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "private": true
+}

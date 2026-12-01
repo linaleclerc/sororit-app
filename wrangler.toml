@@ -1,0 +1,18 @@
+name = "sororit"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sororit"
+database_id = "A-REMPLACER-PAR-L-ID-DE-TA-BASE-D1"
+migrations_dir = "migrations"
+
+[vars]
+# Adresse e-mail du compte admin (le tien). Le compte créé avec cette adresse devient admin.
+ADMIN_EMAIL = "sororit.contact@gmail.com"
+# Adresse d'envoi des e-mails (doit être validée dans Brevo).
+EMAIL_EXPEDITEUR = "sororit.contact@gmail.com"
+
+# Les secrets (BREVO_API_KEY, GOOGLE_CLIENT_SECRET, CLE_PIECES...) ne vont JAMAIS ici.
+# En local : fichier .dev.vars (voir .dev.vars.exemple). En ligne : tableau de bord Cloudflare.
