@@ -3,37 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accueil | SororIT</title>
+<title>SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css">
-<script type="module" src="/assets/pages/accueil.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/pages/app.js"></script>
 </head>
 <body>
-<div class="app">
-  <header class="barre">
-    <a class="marque" href="/accueil.html">Soror<span>IT</span></a>
-    <nav>
-      <a class="lien-nav actif" href="/accueil.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-        Accueil
+<div class="app-shell">
+  <header class="site-header">
+    <a class="brand" href="#accueil">Soror<span class="it">IT</span></a>
+    <nav class="nav-icons" id="mainNav">
+      <a href="#accueil" class="nav-item" data-screen="accueil" title="Accueil">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+        <span class="nav-label">Accueil</span>
       </a>
-      <a class="lien-nav" href="/admin.html" id="lien-admin" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Espace admin
+      <a href="#publications" class="nav-item" data-screen="publications" title="Publications">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+        <span class="nav-label">Publications</span>
       </a>
-    </nav>
-    <div class="bas">
-      <button class="lien-nav" type="button" id="deconnexion">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-        Déconnexion
+      <a href="#opportunites" class="nav-item" data-screen="opportunites" title="Opportunités">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.25 14.15v4.25c0 .621-.504 1.125-1.125 1.125H4.875A1.125 1.125 0 0 1 3.75 18.4v-4.25m16.5 0a2.25 2.25 0 0 0-2.25-2.25H6a2.25 2.25 0 0 0-2.25 2.25m16.5 0v-4.25a2.25 2.25 0 0 0-2.25-2.25H6a2.25 2.25 0 0 0-2.25 2.25v4.25m16.5 0H3.75"/></svg>
+        <span class="nav-label">Opportunités</span>
+      </a>
+      <a href="#evenements" class="nav-item" data-screen="evenements" title="Événements">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+        <span class="nav-label">Événements</span>
+      </a>
+      <a href="#echanges" class="nav-item" data-screen="echanges" title="Échanges">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.816-.816 6.12 6.12 0 0 1 1.057-2.316C4.24 16.29 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"/></svg>
+        <span class="nav-label">Échanges</span>
+      </a>
+      <a href="#mon-espace" class="nav-item" data-screen="mon-espace" title="Mon Espace">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
+        <span class="nav-label">Mon Espace</span>
+      </a>
+      <a href="#a-propos" class="nav-item" data-screen="a-propos" title="À Propos">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
+        <span class="nav-label">À Propos</span>
+      </a>
+      <div class="nav-sep" id="navAdminSep" hidden></div>
+      <a href="/admin.html" class="nav-item" id="navAdmin" title="Espace admin" hidden>
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+        <span class="nav-label">Espace admin</span>
+      </a>
+      <button type="button" class="nav-item" id="navLogout" title="Déconnexion">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+        <span class="nav-label">Déconnexion</span>
       </button>
-    </div>
+    </nav>
   </header>
-  <main class="contenu">
-    <h1 id="bonjour">Bienvenue</h1>
-    <p class="sous-titre">Ton compte est validé, tu fais partie de SororIT.</p>
-    <div class="message info">Le fil de publications, les profils et les commentaires arrivent à la prochaine étape.</div>
+
+  <main class="app-main">
+
+    <!-- Accueil -->
+    <section class="screen" id="screen-accueil" hidden>
+      <div class="badge-community">Communauté</div>
+      <h1 class="home-h1">Bonjour <span id="homePrenom"></span></h1>
+      <p class="home-hero-text">Une communauté pour les femmes dans la tech et les sciences : partager des expériences, des projets, des ressources, des avis tech, des événements et des opportunités, sans classement et sans jugement.</p>
+      <div class="button-group">
+        <a href="#publications" class="btn-primary">Voir les publications</a>
+        <a href="#publier" class="btn-secondary">Partager quelque chose</a>
+      </div>
+      <div class="info-banner">Chaque femme peut partager quelque chose d'utile : une expérience, une ressource, un parcours, une idée ou un encouragement.</div>
+
+      <div id="blocUne" hidden>
+        <h2 class="feed-title">À la une</h2>
+        <div class="feed-grid" id="listeUne"></div>
+        <div class="espace-bloc"></div>
+      </div>
+
+      <div id="blocTendances" hidden>
+        <h2 class="feed-title">En ce moment dans la communauté</h2>
+        <div class="trend-chips" id="listeTendances"></div>
+      </div>
+
+      <div id="blocNouvelles" hidden>
+        <h2 class="feed-title">Nouvelles voix</h2>
+        <div class="feed-grid" id="listeNouvelles"></div>
+        <div class="espace-bloc"></div>
+      </div>
+
+      <h2 class="feed-title">Pour toi</h2>
+      <div class="feed-grid" id="listeAccueil"></div>
+    </section>
+
+    <!-- Publications -->
+    <section class="screen" id="screen-publications" hidden>
+      <div class="page-title">
+        <h1>Publications</h1>
+        <p>Consulte les échanges, questions et projets partagés par la communauté.</p>
+      </div>
+      <div class="vue-tabs">
+        <button type="button" class="saved-tab active" data-vue="pour-toi">Pour toi</button>
+        <button type="button" class="saved-tab" data-vue="recent">Les plus récentes</button>
+      </div>
+      <div class="filters-bar">
+        <input type="search" id="pubSearch" class="filter-input" placeholder="Rechercher dans les publications..." autocomplete="off">
+        <select id="pubCategory" class="filter-select"><option value="">Toutes les thématiques</option></select>
+      </div>
+      <p class="form-hint" id="filtreTag" hidden></p>
+      <div class="feed-grid" id="listePublications"></div>
+      <button type="button" class="btn-light more-btn" id="plusPublications" hidden>Voir plus</button>
+    </section>
+
+    <!-- Détail d'une publication -->
+    <section class="screen" id="screen-publication" hidden>
+      <button type="button" class="back-link" id="retourDetail">← Retour</button>
+      <div id="detailPublication"></div>
+      <div class="section-box">
+        <div class="section-title">Réponses</div>
+        <div class="reply-list" id="listeCommentaires"></div>
+        <form id="formCommentaire" class="espace-haut-petit">
+          <textarea class="reply-textarea" id="texteCommentaire" maxlength="2000" placeholder="Écris une réponse bienveillante..." required></textarea>
+          <div class="reply-actions"><button type="submit" class="reply-send-btn">Répondre</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Publier -->
+    <section class="screen" id="screen-publier" hidden>
+      <div class="page-title">
+        <h1>Exprimer sa voix</h1>
+        <p>Partage un morceau d'expérience, un conseil ou un projet avec la communauté.</p>
+      </div>
+      <div class="editor-layout">
+        <form class="editor-card" id="formPublier">
+          <div class="form-error" id="erreurPublier" hidden></div>
+          <div class="form-group">
+            <label class="form-label">Format du partage</label>
+            <div class="chips-grid" id="chipsCategories"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputDomaine">Domaine</label>
+            <select id="inputDomaine" class="filter-select champ-plein"><option value="">Aucun domaine en particulier</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputTitle">Titre</label>
+            <input type="text" id="inputTitle" class="input-field" maxlength="140" placeholder="Ex : Ce que j'aurais aimé savoir avant de débuter Python...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputContent">Message</label>
+            <textarea id="inputContent" class="textarea-field" maxlength="5000" placeholder="Raconte ton histoire, tes réflexions ou tes ressources..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputTags">Mots-clés (séparés par des virgules, 5 maximum)</label>
+            <input type="text" id="inputTags" class="input-field" placeholder="python, apprentissage, conseil">
+          </div>
+          <button type="submit" class="btn-publish">Publier dans la communauté</button>
+        </form>
+        <div class="preview-section">
+          <span class="preview-header-title">Aperçu direct</span>
+          <article class="pv-post-card">
+            <div class="pv-post-header">
+              <div class="prev-author-info">
+                <div class="prev-avatar" id="prevAvatar"></div>
+                <div><div class="prev-name" id="prevName"></div><div class="prev-sub">Membre SororIT</div></div>
+              </div>
+              <span class="pv-badge-post" id="prevCategory"></span>
+            </div>
+            <h3 class="preview-title" id="prevTitle">Ton titre apparaîtra ici...</h3>
+            <p class="preview-text" id="prevContent">Le contenu de ton message s'affichera au fur et à mesure que tu l'écris.</p>
+            <div class="tags-container" id="prevTags"></div>
+          </article>
+          <div class="tip-box"><strong>Espace sans comparaison :</strong> aucun compteur de soutiens ni de réponses n'est visible par les autres. Toi seule vois l'activité de tes publications.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Opportunités, Événements, Échanges : prochaines étapes -->
+    <section class="screen" id="screen-opportunites" hidden>
+      <div class="page-title"><h1>Opportunités</h1><p>Offres de stages, alternances et emplois partagées par la communauté.</p></div>
+      <div class="soon-card"><strong>Bientôt disponible</strong>Les membres pourront bientôt partager et filtrer des offres de stage, d'alternance et d'emploi.</div>
+    </section>
+    <section class="screen" id="screen-evenements" hidden>
+      <div class="page-title"><h1>Événements</h1><p>Webinaires, ateliers pratiques et rencontres réseau bienveillants.</p></div>
+      <div class="soon-card"><strong>Bientôt disponible</strong>Les ateliers, tables rondes et rencontres de la communauté arriveront ici.</div>
+    </section>
+    <section class="screen" id="screen-echanges" hidden>
+      <div class="page-title"><h1>Vos échanges</h1><p>Messages privés entre membres, uniquement après acceptation.</p></div>
+      <div class="soon-card"><strong>Bientôt disponible</strong>Les messages privés arriveront dans une prochaine étape, avec une demande d'échange à accepter avant toute conversation.</div>
+    </section>
+
+    <!-- Mon espace -->
+    <section class="screen" id="screen-mon-espace" hidden>
+      <div id="profilVue">
+        <div class="profile-hero">
+          <div class="profile-cover" aria-hidden="true"><svg viewBox="0 0 600 140" preserveAspectRatio="xMidYMid slice"><rect width="600" height="140" fill="#e4d9f5"/><rect x="40" y="26" width="120" height="120" rx="22" fill="#f3c9d9"/><rect x="190" y="-20" width="110" height="110" rx="22" fill="#d3bdf7"/><circle cx="420" cy="90" r="60" fill="#f3c9d9" opacity=".7"/><circle cx="540" cy="30" r="40" fill="#d3bdf7" opacity=".8"/></svg></div>
+          <div class="profile-hero-body">
+            <div class="profile-avatar profile-avatar-lg" id="profAvatar"></div>
+            <div class="profile-hero-main">
+              <h2 id="profPrenom"></h2>
+              <p class="profile-role" id="profParcours"></p>
+              <p class="profile-meta" id="profMeta"></p>
+              <span class="badge-status" id="profStatut" hidden></span>
+              <p class="profile-bio" id="profBio"></p>
+              <div class="profile-actions">
+                <button type="button" class="btn-edit-profile" id="btnModifier">Modifier le profil</button>
+                <button type="button" class="btn-edit-profile" id="btnActivite">Mon activité</button>
+                <button type="button" class="btn-edit-profile" id="btnEnregistres">Enregistrés</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-box">
+          <div class="seek-offer">
+            <div class="so-col so-seek"><div class="section-title">Ce que je cherche</div><p id="profCherche"></p></div>
+            <div class="so-col so-offer"><div class="section-title">Ce que je propose</div><p id="profPropose"></p></div>
+          </div>
+          <div class="section-title">Compétences</div>
+          <div class="skill-chips" id="profCompetences"></div>
+          <div class="section-title espace-haut-petit">Domaines</div>
+          <div class="skill-chips" id="profDomaines"></div>
+        </div>
+        <div class="section-box">
+          <div class="section-title">Mes publications</div>
+          <div class="feed-grid" id="listeMesPublications"></div>
+        </div>
+      </div>
+
+      <div id="profilModif" hidden>
+        <button type="button" class="back-link js-retour-profil">← Retour au profil</button>
+        <div class="section-box">
+          <div class="section-title">Paramètres du profil</div>
+          <form id="formProfil" class="settings-form">
+            <div class="form-error" id="erreurProfil" hidden></div>
+            <div class="form-group"><label class="form-label" for="setPrenom">Prénom affiché</label><input type="text" id="setPrenom" class="input-field" maxlength="50"></div>
+            <div class="form-group"><label class="form-label" for="setParcours">Rôle / parcours</label><input type="text" id="setParcours" class="input-field" maxlength="100" placeholder="Ex : Étudiante en BUT Réseaux et Télécoms"></div>
+            <div class="form-group two-col">
+              <div><label class="form-label" for="setVille">Ville</label><input type="text" id="setVille" class="input-field" maxlength="80"></div>
+              <div><label class="form-label" for="setEcole">École / Formation</label><input type="text" id="setEcole" class="input-field" maxlength="100"></div>
+            </div>
+            <div class="form-group"><label class="form-label" for="setStatut">Statut</label><select id="setStatut" class="filter-select champ-plein"><option value="">Ne pas afficher</option></select></div>
+            <div class="form-group"><label class="form-label" for="setBio">Bio courte</label><textarea id="setBio" class="textarea-field" maxlength="300" placeholder="Un mot sur toi, ton parcours ou ce que tu cherches..."></textarea></div>
+            <div class="form-group"><label class="form-label" for="setCherche">Ce que je cherche</label><textarea id="setCherche" class="textarea-field" maxlength="400"></textarea></div>
+            <div class="form-group"><label class="form-label" for="setPropose">Ce que je propose</label><textarea id="setPropose" class="textarea-field" maxlength="400"></textarea></div>
+            <div class="form-group"><label class="form-label" for="setCompetences">Compétences</label><input type="text" id="setCompetences" class="input-field" placeholder="Séparées par des virgules"></div>
+            <div class="form-group"><span class="form-label">Mes domaines (1 à 5, ils choisissent ce qui apparaît dans « Pour toi »)</span><div class="domain-chips" id="setDomaines"></div></div>
+            <label class="settings-toggle"><input type="checkbox" id="setMessages"><span>Autoriser les demandes de messages privés d'autres membres</span></label>
+            <button type="submit" class="btn-publish">Enregistrer les modifications</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="profilActivite" hidden>
+        <button type="button" class="back-link js-retour-profil">← Retour au profil</button>
+        <div class="section-box">
+          <div class="section-title">Mon activité</div>
+          <p class="private-hint">Visible uniquement par toi.</p>
+          <div class="stat-grid">
+            <div class="stat-card"><strong id="statPubs">0</strong><span>publications</span></div>
+            <div class="stat-card"><strong id="statSoutiens">0</strong><span>soutiens reçus</span></div>
+            <div class="stat-card"><strong id="statCommentaires">0</strong><span>réponses reçues</span></div>
+          </div>
+        </div>
+        <div class="section-box">
+          <div class="section-title">Détail par publication</div>
+          <div class="activity-list" id="listeActivite"></div>
+        </div>
+      </div>
+
+      <div id="profilEnregistres" hidden>
+        <button type="button" class="back-link js-retour-profil">← Retour au profil</button>
+        <div class="section-box">
+          <div class="section-title">Enregistrés</div>
+          <p class="private-hint">Visible uniquement par toi.</p>
+          <div class="feed-grid" id="listeEnregistres"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- À propos -->
+    <section class="screen" id="screen-a-propos" hidden>
+      <div class="page-title"><h1>À propos de SororIT</h1></div>
+      <article class="about-card">
+        <h2>Notre mission</h2>
+        <p><strong>SororIT</strong> est un réseau d'entraide dédié aux femmes dans la tech et les sciences. L'objectif est de briser l'isolement, de faciliter la recherche d'opportunités et de favoriser les échanges d'expériences, sans comparaison.</p>
+        <h2>Nos piliers</h2>
+        <ul class="values-list">
+          <li><strong>Bienveillance :</strong> un espace sécurisé et sans jugement pour poser des questions.</li>
+          <li><strong>Entraide :</strong> des opportunités et des ressources partagées librement.</li>
+          <li><strong>Sans comparaison :</strong> aucun compteur de likes, de réponses ou d'abonnées n'est visible.</li>
+        </ul>
+        <h2>Charte de la communauté</h2>
+        <p>Avant de publier, prends le temps de lire la <a href="/charte.html">charte SororIT</a>. Chaque contenu peut être signalé, et l'équipe lit tous les signalements.</p>
+      </article>
+    </section>
+
+    <footer class="legal-footer pied-app">
+      <span>SororIT</span> · <a href="/charte.html">Charte</a> · <a href="/confidentialite.html">Mentions légales et confidentialité</a> · <a href="mailto:sororit.contact@gmail.com">sororit.contact@gmail.com</a>
+    </footer>
   </main>
 </div>
+
+<!-- Aperçu du profil d'une membre -->
+<div class="profile-modal-backdrop" id="modalProfil">
+  <div class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="modalNom">
+    <button type="button" class="profile-modal-close" id="modalFermer" aria-label="Fermer">&times;</button>
+    <div class="profile-modal-avatar" id="modalAvatar"></div>
+    <h2 id="modalNom"></h2>
+    <p class="profile-modal-meta" id="modalMeta"></p>
+    <p class="profile-modal-bio" id="modalBio"></p>
+    <div class="skill-chips modal-chips" id="modalDomaines"></div>
+    <button type="button" class="btn-light" id="modalSignaler">Signaler ce profil</button>
+  </div>
+</div>
+
+<!-- Signalement -->
+<div class="profile-modal-backdrop" id="modalSignalement">
+  <div class="profile-modal">
+    <button type="button" class="profile-modal-close" id="signalFermer" aria-label="Fermer">&times;</button>
+    <h2>Signaler</h2>
+    <p class="profile-modal-meta">L'équipe lira ton signalement. La personne ne saura pas que c'est toi.</p>
+    <form class="report-box" id="formSignalement">
+      <select id="signalMotif" class="filter-select" required></select>
+      <textarea id="signalDetails" class="reply-textarea" maxlength="500" placeholder="Précisions (facultatif)"></textarea>
+      <button type="submit" class="btn-danger">Envoyer le signalement</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="appToast"></div>
 </body>
 </html>

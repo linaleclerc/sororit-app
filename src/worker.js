@@ -19,6 +19,9 @@ import * as dossier from '../functions/api/dossier.js';
 import * as adminDossiers from '../functions/api/admin/dossiers/index.js';
 import * as adminPiece from '../functions/api/admin/dossiers/[id]/piece.js';
 import * as adminDecision from '../functions/api/admin/dossiers/[id]/decision.js';
+import * as communaute from '../functions/api/communaute.js';
+import * as profil from '../functions/api/profil.js';
+import * as moderation from '../functions/api/admin/moderation.js';
 import { erreur } from './lib/outils.js';
 
 // Chaque route : un chemin (avec :id pour une partie variable) et son fichier.
@@ -38,6 +41,23 @@ const ROUTES = [
   ['/api/admin/dossiers', adminDossiers],
   ['/api/admin/dossiers/:id/piece', adminPiece],
   ['/api/admin/dossiers/:id/decision', adminDecision],
+  // Étape 2 : communauté
+  ['/api/listes', { onRequestGet: communaute.listes }],
+  ['/api/publications', { onRequestGet: communaute.listerPublications, onRequestPost: communaute.creerPublication }],
+  ['/api/publications/:id', { onRequestGet: communaute.lirePublication }],
+  ['/api/publications/:id/supprimer', { onRequestPost: communaute.supprimerPublication }],
+  ['/api/publications/:id/commentaires', { onRequestPost: communaute.commenter }],
+  ['/api/publications/:id/soutien', { onRequestPost: communaute.soutenir }],
+  ['/api/publications/:id/enregistrer', { onRequestPost: communaute.enregistrer }],
+  ['/api/commentaires/:id/supprimer', { onRequestPost: communaute.supprimerCommentaire }],
+  ['/api/tendances', { onRequestGet: communaute.tendances }],
+  ['/api/signalements', { onRequestPost: communaute.signaler }],
+  ['/api/profil', { onRequestGet: profil.monProfil, onRequestPost: profil.modifierProfil }],
+  ['/api/activite', { onRequestGet: profil.monActivite }],
+  ['/api/membres/:id', { onRequestGet: profil.profilMembre }],
+  ['/api/admin/signalements', { onRequestGet: moderation.listerSignalements }],
+  ['/api/admin/signalements/:id/traiter', { onRequestPost: moderation.traiterSignalement }],
+  ['/api/admin/publications/:id/une', { onRequestPost: moderation.basculerUne }],
 ].map(([chemin, module]) => ({
   regex: new RegExp('^' + chemin.replace(/:id/g, '([^/]+)') + '/?$'),
   module,

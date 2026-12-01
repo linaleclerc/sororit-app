@@ -6,7 +6,13 @@ Code de la vraie plateforme SororIT, hébergée sur Cloudflare Workers (les page
 
 **Étape 1 (terminée)** : création de compte (e-mail et mot de passe ou Google), confirmation de l'adresse e-mail, mot de passe oublié, dossier d'inscription avec présentation, domaines et vérification (lien LinkedIn ou pièce d'identité masquée et chiffrée), espace admin pour valider ou refuser les inscriptions.
 
-**À venir** : étape 2 (profils, publications, commentaires, signalements, fil « Pour toi »), étape 3 (À la une, Nouvelles voix, tendances, opportunités, événements), étape 4 (messages privés).
+**Étape 2 (terminée)** : application dans la mise en page de la maquette app-preview, avec profils (« Mon espace »), publications, réponses, soutiens et enregistrements (sans aucun compteur visible), fil « Pour toi » selon les domaines, « À la une », « Nouvelles voix », tendances par mots-clés, signalements et modération dans l'espace admin (retrait de contenu, suspension de compte).
+
+**À venir** : étape 3 (opportunités et événements), étape 4 (messages privés).
+
+## Mettre à jour la base après une nouvelle étape
+
+Chaque étape peut ajouter un fichier dans `migrations/`. Il faut l'exécuter une seule fois dans l'onglet *Console* de la base D1 sur Cloudflare (par exemple `0002_communaute.sql` pour l'étape 2), dans l'ordre des numéros.
 
 ## Organisation du code
 
