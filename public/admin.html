@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace admin | SororIT</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/pages/admin.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="barre">
+    <a class="marque" href="/accueil.html">Soror<span>IT</span></a>
+    <nav>
+      <a class="lien-nav" href="/accueil.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Accueil
+      </a>
+      <a class="lien-nav actif" href="/admin.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Espace admin
+      </a>
+    </nav>
+    <div class="bas">
+      <button class="lien-nav" type="button" id="deconnexion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Déconnexion
+      </button>
+    </div>
+  </header>
+  <main class="contenu">
+    <h1>Inscriptions</h1>
+    <p class="sous-titre">Lis chaque dossier avant de valider. Les pièces d'identité sont supprimées dès ta décision.</p>
+    <div class="onglets" id="onglets">
+      <button class="onglet actif" data-statut="en_attente" type="button">En attente</button>
+      <button class="onglet" data-statut="refusee" type="button">Refusées</button>
+      <button class="onglet" data-statut="validee" type="button">Validées</button>
+    </div>
+    <div id="message" class="message" hidden></div>
+    <div id="liste"></div>
+  </main>
+</div>
+
+<div class="fenetre" id="fenetre" hidden>
+  <div class="fenetre-contenu">
+    <div class="fenetre-tete">
+      <span>Pièce d'identité, à ne pas enregistrer ni capturer.</span>
+      <button class="btn btn-contour btn-petit" type="button" id="fermer">Fermer</button>
+    </div>
+    <img id="image-piece" alt="Pièce d'identité">
+  </div>
+</div>
+
+<template id="modele-dossier">
+  <article class="dossier">
+    <div class="dossier-tete">
+      <div class="avatar"></div>
+      <div>
+        <div class="nom"></div>
+        <div class="meta"></div>
+      </div>
+      <span class="badge mineure" hidden>Mineure</span>
+      <span class="badge google" hidden>Google</span>
+    </div>
+    <p class="presentation"></p>
+    <div class="tags"></div>
+    <p class="preuve"></p>
+    <p class="motif message erreur" hidden></p>
+    <div class="actions">
+      <button class="btn btn-vert btn-petit valider" type="button">Valider</button>
+      <button class="btn btn-rouge btn-petit refuser" type="button">Refuser</button>
+    </div>
+    <div class="bloc-refus" hidden>
+      <textarea class="motif-saisie" maxlength="500" placeholder="Motif du refus, il sera envoyé à la personne (ex. : présentation trop courte, lien LinkedIn introuvable…)"></textarea>
+      <div class="actions">
+        <button class="btn btn-rouge btn-petit confirmer-refus" type="button">Confirmer le refus</button>
+        <button class="btn btn-contour btn-petit annuler-refus" type="button">Annuler</button>
+      </div>
+    </div>
+  </article>
+</template>
+</body>
+</html>

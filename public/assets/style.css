@@ -1,0 +1,147 @@
+/* SororIT, styles communs (couleurs reprises de la maquette app-preview) */
+
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/poppins-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/poppins-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/poppins-latin-400-italic.woff2') format('woff2'); }
+
+:root {
+  --fond: #f6f2fb;
+  --carte: #fffdfb;
+  --encre: #211a2c;
+  --doux: #6b6178;
+  --violet: #35215e;
+  --violet-2: #4b2e83;
+  --lilas: #e4d9f5;
+  --ligne: #d6c8ec;
+  --rose: #c96b93;
+  --rose-clair: #f3c9d9;
+  --vert: #2f7d5b;
+  --rouge: #b3364a;
+  --rayon: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: 'Poppins', system-ui, sans-serif; background: var(--fond); color: var(--encre); min-height: 100vh; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: var(--violet-2); }
+button, input, select, textarea { font: inherit; color: inherit; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.marque { font-weight: 700; font-size: 1.5rem; color: var(--encre); text-decoration: none; letter-spacing: -0.01em; }
+.marque span { color: var(--violet); }
+
+/* ---------- Pages simples (connexion, inscription...) ---------- */
+.page-centre { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; gap: 20px; }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 8px 30px rgba(53, 33, 94, 0.06); }
+.carte.large { max-width: 680px; }
+.carte h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
+.carte .sous-titre { color: var(--doux); margin-bottom: 22px; font-size: 0.95rem; }
+.pied-carte { text-align: center; font-size: 0.9rem; color: var(--doux); }
+.pied-legal { text-align: center; font-size: 0.8rem; color: var(--doux); padding: 20px 16px; }
+.pied-legal a { color: inherit; }
+
+/* ---------- Formulaires ---------- */
+.champ { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.champ label, .legende { font-size: 0.88rem; font-weight: 600; }
+.aide { font-size: 0.8rem; color: var(--doux); }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=url], textarea, select {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--ligne); border-radius: 12px; background: #fff; outline: none; transition: border-color .15s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--violet-2); }
+textarea { min-height: 130px; resize: vertical; }
+.case { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; margin-bottom: 16px; }
+.case input { margin-top: 4px; accent-color: var(--violet); }
+
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puce input { position: absolute; opacity: 0; pointer-events: none; }
+.puce span { display: inline-block; padding: 7px 13px; border-radius: 100px; border: 1.5px solid var(--ligne); font-size: 0.84rem; cursor: pointer; background: #fff; }
+.puce input:checked + span { background: var(--violet); border-color: var(--violet); color: #fff; }
+.puce input:focus-visible + span { outline: 2px solid var(--violet-2); outline-offset: 2px; }
+
+.choix-preuve { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.choix-preuve label { border: 1.5px solid var(--ligne); border-radius: 12px; padding: 14px; cursor: pointer; background: #fff; font-size: 0.88rem; }
+.choix-preuve strong { display: block; margin-bottom: 2px; }
+.choix-preuve input { accent-color: var(--violet); margin-right: 6px; }
+.choix-preuve label:has(input:checked) { border-color: var(--violet); background: var(--lilas); }
+
+/* ---------- Boutons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 20px; border-radius: 12px; border: none; cursor: pointer; font-weight: 600; text-decoration: none; transition: background .15s, opacity .15s; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-plein { background: var(--violet); color: #fff; width: 100%; }
+.btn-plein:hover { background: var(--violet-2); }
+.btn-contour { background: #fff; color: var(--encre); border: 1.5px solid var(--ligne); width: 100%; }
+.btn-contour:hover { background: var(--lilas); }
+.btn-petit { padding: 8px 14px; font-size: 0.85rem; width: auto; }
+.btn-vert { background: var(--vert); color: #fff; }
+.btn-rouge { background: var(--rouge); color: #fff; }
+.btn-google svg { width: 18px; height: 18px; }
+.separateur { display: flex; align-items: center; gap: 12px; color: var(--doux); font-size: 0.82rem; margin: 18px 0; }
+.separateur::before, .separateur::after { content: ''; flex: 1; height: 1px; background: var(--ligne); }
+
+/* ---------- Messages ---------- */
+.message { border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; margin-bottom: 16px; }
+.message.erreur { background: #fbe9ec; color: var(--rouge); }
+.message.succes { background: #e6f4ee; color: var(--vert); }
+.message.info { background: var(--lilas); color: var(--violet); }
+
+/* ---------- Outil de masquage de la pièce ---------- */
+.zone-masquage { border: 1.5px dashed var(--ligne); border-radius: 12px; padding: 12px; background: #fff; margin-bottom: 16px; }
+.zone-masquage canvas { width: 100%; height: auto; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.zone-masquage .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ---------- Application (barre à gauche) ---------- */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.barre { background: var(--carte); border-bottom: 1px solid var(--ligne); padding: 12px 18px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 20; }
+.barre nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+.lien-nav { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: var(--doux); text-decoration: none; font-size: 0.88rem; font-weight: 600; white-space: nowrap; background: none; border: none; cursor: pointer; }
+.lien-nav:hover, .lien-nav.actif { background: var(--lilas); color: var(--violet); }
+.lien-nav svg { width: 19px; height: 19px; flex-shrink: 0; }
+.contenu { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+.contenu h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
+.contenu .sous-titre { color: var(--doux); margin-bottom: 26px; }
+
+@media (min-width: 901px) {
+  .app { flex-direction: row; }
+  .barre { flex-direction: column; align-items: stretch; width: 220px; flex-shrink: 0; height: 100vh; border-bottom: none; border-right: 1px solid var(--ligne); padding: 26px 16px; gap: 24px; }
+  .barre nav { flex-direction: column; flex: none; overflow: visible; }
+  .barre .bas { margin-top: auto; }
+  .contenu { padding: 44px 32px; }
+}
+
+/* ---------- Admin ---------- */
+.onglets { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.onglet { padding: 8px 14px; border-radius: 100px; border: 1.5px solid var(--ligne); background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--doux); }
+.onglet.actif { background: var(--violet); border-color: var(--violet); color: #fff; }
+.dossier { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 22px; margin-bottom: 16px; }
+.dossier-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--lilas); color: var(--violet); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.dossier-tete .nom { font-weight: 700; }
+.dossier-tete .meta { font-size: 0.82rem; color: var(--doux); }
+.badge { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 100px; background: var(--lilas); color: var(--violet); }
+.badge.mineure { background: var(--rose-clair); color: #8a2f58; }
+.dossier .presentation { white-space: pre-wrap; margin-bottom: 12px; font-size: 0.92rem; }
+.dossier .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.dossier .tag { font-size: 0.78rem; padding: 4px 10px; border-radius: 8px; background: var(--lilas); color: var(--violet); }
+.dossier .preuve { font-size: 0.88rem; margin-bottom: 14px; }
+.dossier .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dossier textarea { min-height: 70px; margin-top: 10px; }
+.vide { text-align: center; color: var(--doux); padding: 40px 0; }
+
+.fenetre { position: fixed; inset: 0; background: rgba(33, 26, 44, 0.75); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.fenetre-contenu { background: #fff; border-radius: var(--rayon); padding: 16px; max-width: 900px; width: 100%; max-height: 92vh; overflow: auto; }
+.fenetre-contenu img { margin: 10px auto; max-height: 75vh; object-fit: contain; }
+.fenetre-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--doux); }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--encre); color: #fff; padding: 12px 22px; border-radius: 100px; font-size: 0.88rem; z-index: 60; }
+
+/* ---------- Pages de texte (charte, confidentialité) ---------- */
+.texte { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+.texte h1 { font-size: 1.8rem; margin: 18px 0 6px; }
+.texte h2 { font-size: 1.15rem; margin-top: 28px; margin-bottom: 8px; }
+.texte p, .texte li { margin-bottom: 10px; }
+.texte ul { padding-left: 22px; }
+.espace-haut { margin-top: 18px; }
