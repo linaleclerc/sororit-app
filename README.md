@@ -8,11 +8,15 @@ Code de la vraie plateforme SororIT, hébergée sur Cloudflare Workers (les page
 
 **Étape 2 (terminée)** : application dans la mise en page de la maquette app-preview, avec profils (« Mon espace »), publications, réponses, soutiens et enregistrements (sans aucun compteur visible), fil « Pour toi » selon les domaines, « À la une », « Nouvelles voix », tendances par mots-clés, signalements et modération dans l'espace admin (retrait de contenu, suspension de compte).
 
-**À venir** : étape 3 (opportunités et événements), étape 4 (messages privés).
+**Étape 3 (terminée)** : opportunités (stages, alternances, emplois...) et événements, avec boutons pour en proposer, filtres par filière, contrat, mode, format, thématique et lieu, bouton « Je participe » (le nombre de participantes n'est visible que par l'organisatrice), signalement et modération. Ajouts : bouton « + Publier » dans Mon espace et Publications, onglet « Tendances » (sujets du moment), choix de la couleur de l'avatar.
+
+**Étape 4 (terminée)** : messages privés dans Échanges (demande d'échange à accepter, 100 mots maximum par message, blocage, signalement, discussions masquables, pastille de nouveaux messages), téléchargement de ses données et suppression de son compte en libre-service.
+
+**Facultatif ensuite** : connexion Google, nom de domaine sororit.fr, photos.
 
 ## Mettre à jour la base après une nouvelle étape
 
-Chaque étape peut ajouter un fichier dans `migrations/`. Il faut l'exécuter une seule fois dans l'onglet *Console* de la base D1 sur Cloudflare (par exemple `0002_communaute.sql` pour l'étape 2), dans l'ordre des numéros.
+Chaque étape peut ajouter un fichier dans `migrations/`. Il faut l'exécuter une seule fois dans l'onglet *Console* de la base D1 sur Cloudflare (par exemple `0002_communaute.sql` pour l'étape 2, `0003_opportunites_evenements.sql` pour l'étape 3, `0004_echanges.sql` pour l'étape 4), dans l'ordre des numéros.
 
 ## Organisation du code
 

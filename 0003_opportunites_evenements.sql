@@ -1,0 +1,5 @@
+CREATE TABLE opportunites (id TEXT PRIMARY KEY, auteur_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, titre TEXT NOT NULL, organisation TEXT NOT NULL, contrat TEXT NOT NULL, domaine TEXT, pays TEXT, ville TEXT, mode TEXT NOT NULL, description TEXT NOT NULL, lien TEXT, date_limite TEXT, tags TEXT, masquee INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL);
+CREATE INDEX idx_opportunites_date ON opportunites(cree_le);
+CREATE TABLE evenements (id TEXT PRIMARY KEY, auteur_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, titre TEXT NOT NULL, description TEXT NOT NULL, domaine TEXT, format TEXT NOT NULL, theme TEXT NOT NULL, debut TEXT NOT NULL, fin TEXT, lieu TEXT, pays TEXT, lien TEXT, masquee INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL);
+CREATE INDEX idx_evenements_debut ON evenements(debut);
+CREATE TABLE participations (evenement_id TEXT NOT NULL REFERENCES evenements(id) ON DELETE CASCADE, utilisatrice_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, cree_le TEXT NOT NULL, PRIMARY KEY (evenement_id, utilisatrice_id));
