@@ -1,0 +1,2 @@
+CREATE TABLE parcours_entrees (id TEXT PRIMARY KEY, utilisatrice_id TEXT NOT NULL REFERENCES utilisatrices(id) ON DELETE CASCADE, type TEXT NOT NULL CHECK (type IN ('formation', 'experience', 'projet')), titre TEXT NOT NULL, organisme TEXT, contrat TEXT CHECK (contrat IS NULL OR contrat IN ('stage', 'alternance', 'emploi', 'benevolat')), debut TEXT, fin TEXT, description TEXT, lien TEXT, cree_le TEXT NOT NULL);
+CREATE INDEX idx_parcours_utilisatrice ON parcours_entrees(utilisatrice_id);

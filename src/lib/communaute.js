@@ -7,7 +7,7 @@ export const CATEGORIES = {
   projet: 'Projet / Collaboration',
   conseil: 'Conseil & REX',
   experience: 'Expérience',
-  avis: 'Avis tech',
+  avis: 'Avis',
   ressource: 'Ressource',
   victoire: 'Victoire',
   encouragement: 'Encouragement',

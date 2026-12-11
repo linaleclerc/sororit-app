@@ -49,7 +49,7 @@ function ilYa(iso) {
 
 function avatar(classe, personne) {
   const a = el('div', classe, (personne.prenom || '?').charAt(0).toUpperCase());
-  a.style.background = personne.couleur || '#35215e';
+  a.style.background = personne.couleur || '#4e3189';
   return a;
 }
 
@@ -78,7 +78,16 @@ function boutonAction(classe, icone, libelle) {
   return b;
 }
 
-const CLASSE_BADGE = { entraide: 'entraide', projet: 'projet', conseil: 'conseil' };
+const CLASSE_BADGE = {
+  entraide: 'entraide',
+  projet: 'projet',
+  conseil: 'conseil',
+  experience: 'experience',
+  avis: 'avis',
+  ressource: 'ressource',
+  victoire: 'victoire',
+  encouragement: 'encouragement',
+};
 
 // ---------- Carte de publication ----------
 function cartePublication(p, { detail = false } = {}) {
@@ -186,13 +195,13 @@ async function remplirListe(conteneur, params, { vide = 'Aucune publication pour
 }
 
 // ---------- Navigation entre écrans ----------
-const ECRANS = ['accueil', 'publications', 'publication', 'publier', 'opportunites', 'proposer-offre', 'evenements', 'proposer-evenement', 'echanges', 'mon-espace', 'a-propos'];
+const ECRANS = ['accueil', 'publications', 'membres', 'membre', 'publication', 'publier', 'opportunites', 'proposer-offre', 'evenements', 'proposer-evenement', 'echanges', 'mon-espace', 'a-propos'];
 let ecranPrecedent = 'publications';
 
 function afficher(nom) {
   for (const e of ECRANS) $(`screen-${e}`).hidden = e !== nom;
   document.querySelectorAll('.nav-item[data-screen]').forEach((b) => {
-    const parent = { publication: 'publications', publier: 'publications', 'proposer-offre': 'opportunites', 'proposer-evenement': 'evenements' }[nom];
+    const parent = { membre: 'membres', publication: 'publications', publier: 'publications', 'proposer-offre': 'opportunites', 'proposer-evenement': 'evenements' }[nom];
     const actif = b.dataset.screen === nom || b.dataset.screen === parent;
     b.classList.toggle('active', actif);
   });
@@ -206,11 +215,17 @@ async function router() {
   const params = new URLSearchParams(requete || '');
   if (nom === 'publication' && id) return ecranPublication(id);
   if (nom === 'echanges') return ecranEchanges(id);
+  if (nom === 'membre') {
+    if (!id) return (location.hash = 'membres');
+    ecranPrecedent = brut; // « ← Retour » d'une publication ouverte depuis ce profil revient ici
+    return ecranMembre(id);
+  }
   if (!ECRANS.includes(nom)) return (location.hash = 'accueil');
   if (nom !== 'publication') ecranPrecedent = brut;
   afficher(nom);
   if (nom === 'accueil') ecranAccueil();
   if (nom === 'publications') ecranPublications(params.get('tag'));
+  if (nom === 'membres') chargerMembres();
   if (nom === 'publier') ecranPublier();
   if (nom === 'mon-espace') ecranMonEspace();
   if (nom === 'opportunites') chargerOffres();
@@ -258,6 +273,44 @@ async function ecranAccueil() {
     liste.append(lien);
   }
 }
+
+// ---------- Membres ----------
+// page = true : le clic ouvre la page profil complète au lieu de la fenêtre d'aperçu.
+function carteMembre(m, { page = false } = {}) {
+  const carte = el('button', 'membre-card');
+  carte.type = 'button';
+  carte.append(avatar('pub-author-avatar', m));
+  const info = el('div', 'membre-info');
+  info.append(el('div', 'name', m.prenom));
+  if (m.parcours) info.append(el('div', 'meta', m.parcours));
+  if (m.domaines.length) {
+    const tags = el('div', 'home-tags');
+    for (const d of m.domaines) tags.append(el('span', 'home-tag', d));
+    info.append(tags);
+  }
+  carte.append(info);
+  carte.addEventListener('click', () => { if (page) location.hash = `membre/${m.id}`; else ouvrirProfil(m.id); });
+  return carte;
+}
+
+let minuteurMembres;
+let numRechercheMembres = 0;
+async function chargerMembres() {
+  const q = $('membresRecherche').value.trim();
+  const zone = $('listeMembres');
+  const n = ++numRechercheMembres;
+  if (q.length < 2) return zone.replaceChildren(el('div', 'empty-state', 'Tape au moins 2 lettres : un prénom, une école, une compétence, un domaine…'));
+  zone.replaceChildren(el('div', 'loading', 'Chargement…'));
+  try {
+    const r = await api(`/api/membres?${new URLSearchParams({ q })}`);
+    if (n !== numRechercheMembres) return;
+    if (!r.membres.length) return zone.replaceChildren(el('div', 'empty-state', 'Aucune membre ne correspond à ta recherche.'));
+    zone.replaceChildren(...r.membres.map(carteMembre));
+  } catch (e) {
+    if (n === numRechercheMembres) zone.replaceChildren(el('div', 'empty-state', e.message));
+  }
+}
+$('membresRecherche').addEventListener('input', () => { clearTimeout(minuteurMembres); minuteurMembres = setTimeout(chargerMembres, 350); });
 
 // ---------- Publications ----------
 for (const [cle, label] of Object.entries(LISTES.categories)) {
@@ -352,6 +405,9 @@ async function ecranPublication(id) {
     return;
   }
   $('detailPublication').replaceChildren(cartePublication(r.publication, { detail: true }));
+  // Le choix public/privé n'a pas de sens quand on répond à sa propre publication.
+  $('choixVisibilite').hidden = r.publication.estAutrice;
+  $('formCommentaire').elements.visibiliteReponse.value = 'public';
   afficherCommentaires(r.commentaires);
 }
 
@@ -360,12 +416,17 @@ function afficherCommentaires(liste) {
   zone.replaceChildren();
   if (!liste.length) zone.append(el('p', 'private-hint', 'Pas encore de réponse. Sois la première à répondre !'));
   for (const c of liste) {
-    const bloc = el('div', 'comment');
+    const bloc = el('div', c.prive ? 'comment comment-prive' : 'comment');
     const tete = el('div', 'comment-head');
     const nom = el('strong', null, c.auteur.prenom);
     nom.addEventListener('click', () => ouvrirProfil(c.auteur.id));
     const gauche = el('span');
     gauche.append(nom, ` · ${ilYa(c.creeLe)}`);
+    if (c.prive) {
+      const mention = el('span', 'mention-privee', 'Réponse privée');
+      mention.title = "Visible seulement par son autrice et l'autrice de la publication";
+      gauche.append(mention);
+    }
     const droite = el('span');
     if (c.estAutrice || EST_ADMIN) {
       const s = el('button', 'lien-discret', 'Supprimer');
@@ -394,8 +455,10 @@ $('formCommentaire').addEventListener('submit', async (e) => {
   const texte = $('texteCommentaire').value.trim();
   if (!texte) return;
   try {
-    await api(`/api/publications/${publicationOuverte}/commentaires`, { json: { contenu: texte } });
+    const prive = !$('choixVisibilite').hidden && $('reponsePrivee').checked;
+    await api(`/api/publications/${publicationOuverte}/commentaires`, { json: { contenu: texte, prive } });
     $('texteCommentaire').value = '';
+    $('formCommentaire').elements.visibiliteReponse.value = 'public';
     const r = await api(`/api/publications/${publicationOuverte}`);
     afficherCommentaires(r.commentaires);
   } catch (err) {
@@ -407,7 +470,7 @@ $('retourDetail').addEventListener('click', () => { location.hash = ecranPrecede
 // ---------- Publier ----------
 let categorieChoisie = 'experience';
 for (const [cle, label] of Object.entries(LISTES.categories)) {
-  const b = el('button', `chip-btn${cle === categorieChoisie ? ' active' : ''}`, label);
+  const b = el('button', `chip-btn ${CLASSE_BADGE[cle] || ''}${cle === categorieChoisie ? ' active' : ''}`, label);
   b.type = 'button';
   b.dataset.cat = cle;
   b.addEventListener('click', () => {
@@ -428,6 +491,7 @@ function apercu() {
   $('prevAvatar').style.background = monProfil.couleur;
   $('prevName').textContent = monProfil.prenom;
   $('prevCategory').textContent = LISTES.categories[categorieChoisie];
+  $('prevCategory').className = `pv-badge-post ${CLASSE_BADGE[categorieChoisie] || ''}`;
   $('prevTitle').textContent = $('inputTitle').value.trim() || 'Ton titre apparaîtra ici...';
   $('prevContent').textContent = $('inputContent').value.trim() || 'Le contenu de ton message s\'affichera au fur et à mesure que tu l\'écris.';
   const tags = $('inputTags').value.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 5);
@@ -467,7 +531,7 @@ $('formPublier').addEventListener('submit', async (e) => {
 });
 
 // ---------- Mon espace ----------
-const VUES_PROFIL = ['profilVue', 'profilModif', 'profilActivite', 'profilEnregistres', 'profilDonnees'];
+const VUES_PROFIL = ['profilVue', 'profilModif', 'profilActivite', 'profilConnexions', 'profilEnregistres', 'profilDonnees'];
 const montrerVueProfil = (v) => VUES_PROFIL.forEach((x) => { $(x).hidden = x !== v; });
 document.querySelectorAll('.js-retour-profil').forEach((b) => b.addEventListener('click', () => { montrerVueProfil('profilVue'); window.scrollTo(0, 0); }));
 
@@ -491,7 +555,11 @@ function ecranMonEspace() {
   $('profPropose').textContent = p.propose || '—';
   puces($('profCompetences'), p.competences, 'Aucune compétence ajoutée');
   puces($('profDomaines'), p.domaines, 'Aucun domaine');
-  remplirListe($('listeMesPublications'), { vue: 'moi' }, { vide: 'Tu n\'as encore rien publié.' });
+  afficherMesPublications();
+  $('formParcours').hidden = true;
+  parcoursDeplie = false;
+  chargerMonParcours();
+  chargerConnexions();
 }
 
 const { statuts, couleurs } = await api('/api/profil');
@@ -586,6 +654,39 @@ $('btnActivite').addEventListener('click', async () => {
 $('btnActivite').addEventListener('click', async () => {
   const r = await api('/api/evenements?vue=mes-evenements').catch(() => ({ evenements: [] }));
   $('listeMesEvenements').replaceChildren(...(r.evenements.length ? r.evenements.map(carteEvenement) : [el('p', 'profile-empty', 'Tu ne participes à aucun événement pour le moment.')]));
+});
+
+// Mes publications : seulement les 2 plus récentes, puis « Voir la suite ».
+const APERCU_PUBLICATIONS = 2;
+let pageMesPubs = 0;
+let suiteMesPubs = false;
+async function afficherMesPublications() {
+  pageMesPubs = 0;
+  const zone = $('listeMesPublications');
+  $('plusMesPublications').hidden = true;
+  const r = await remplirListe(zone, { vue: 'moi' }, { vide: 'Tu n\'as encore rien publié.' });
+  suiteMesPubs = r.suite;
+  const cartes = [...zone.querySelectorAll('.pub-post-card')];
+  cartes.forEach((c, i) => { c.hidden = i >= APERCU_PUBLICATIONS; });
+  $('plusMesPublications').hidden = !(cartes.length > APERCU_PUBLICATIONS || suiteMesPubs);
+}
+$('plusMesPublications').addEventListener('click', async () => {
+  const zone = $('listeMesPublications');
+  const cachees = [...zone.querySelectorAll('.pub-post-card[hidden]')];
+  if (cachees.length) {
+    cachees.forEach((c) => { c.hidden = false; });
+  } else if (suiteMesPubs) {
+    pageMesPubs += 1;
+    const r = await remplirListe(zone, { vue: 'moi', page: pageMesPubs }, { ajouter: true });
+    suiteMesPubs = r.suite;
+  }
+  $('plusMesPublications').hidden = !suiteMesPubs;
+});
+
+$('btnConnexions').addEventListener('click', () => {
+  montrerVueProfil('profilConnexions');
+  window.scrollTo(0, 0);
+  chargerConnexions();
 });
 
 $('btnEnregistres').addEventListener('click', () => {
@@ -902,12 +1003,24 @@ let conversationOuverte = null;
 let minuteurChat = null;
 const majMotsChat = compteurMots($('chatTexte'), $('chatMots'), $('chatSaisie').querySelector('button'));
 const majMotsModal = compteurMots($('modalMessage'), $('modalMots'), $('modalEnvoyer'));
+const majMotsMembre = compteurMots($('membreMessage'), $('membreMots'), $('membreEnvoyer'));
 
 async function majBadge() {
   try {
     const r = await api('/api/echanges/compteur');
     $('badgeEchanges').hidden = !r.total;
     $('badgeEchanges').textContent = r.total > 9 ? '9+' : String(r.total);
+  } catch { /* hors ligne : on réessaiera */ }
+  majBadgeConnexions();
+}
+// Pastille sur « Mon Espace » : demandes de connexion reçues en attente (seulement pour moi).
+function afficherBadgeConnexions(n) {
+  $('badgeConnexions').hidden = !n;
+  $('badgeConnexions').textContent = n > 9 ? '9+' : String(n);
+}
+async function majBadgeConnexions() {
+  try {
+    afficherBadgeConnexions((await api('/api/connexions/compteur')).demandes);
   } catch { /* hors ligne : on réessaiera */ }
 }
 majBadge();
@@ -1069,7 +1182,407 @@ $('modalBloquer').addEventListener('click', async () => {
   const r = await api(`/api/membres/${profilOuvert.id}/bloquer`, { json: {} });
   toast(r.bloquee ? `${profilOuvert.prenom} est bloquée` : `${profilOuvert.prenom} est débloquée`);
   $('modalProfil').classList.remove('open');
+  if (location.hash === `#membre/${profilOuvert.id}`) ecranMembre(profilOuvert.id);
 });
+$('modalVoirProfil').addEventListener('click', () => {
+  $('modalProfil').classList.remove('open');
+  location.hash = `membre/${profilOuvert.id}`;
+});
+
+// ---------- Page profil complète d'une autre membre (#membre/<id>) ----------
+let membrePage = null; // { profil, relation }
+let pageMembrePubs = 0;
+// Vrai dès qu'on a navigué dans le site : « ← Retour » peut alors revenir à la page d'avant.
+let aNavigueDansLeSite = false;
+window.addEventListener('hashchange', () => { aNavigueDansLeSite = true; });
+
+// Affiche un texte seulement s'il est rempli.
+function texteSiRempli(id, valeur) {
+  $(id).textContent = valeur || '';
+  $(id).hidden = !valeur;
+}
+
+async function ecranMembre(id) {
+  if (id === MOI.id) { location.hash = 'mon-espace'; return; }
+  afficher('membre');
+  $('membreVue').hidden = true;
+  $('membreErreur').hidden = false;
+  $('membreErreur').textContent = 'Chargement…';
+  let r;
+  try {
+    r = await api(`/api/membres/${encodeURIComponent(id)}`);
+  } catch (e) {
+    $('membreErreur').textContent = 'Ce profil n\'est pas disponible.';
+    return;
+  }
+  const { profil, relation } = r;
+  membrePage = r;
+  $('membreErreur').hidden = true;
+  $('membreVue').hidden = false;
+
+  const a = $('membreAvatar');
+  a.textContent = profil.prenom.charAt(0).toUpperCase();
+  a.style.background = profil.couleur;
+  $('membrePrenom').textContent = profil.prenom;
+
+  // Si je l'ai bloquée, le serveur ne renvoie rien de son profil : on n'affiche que le prénom et « Débloquer ».
+  const bloquee = relation.bloque;
+  texteSiRempli('membreParcours', bloquee ? '' : profil.parcours);
+  texteSiRempli('membreMeta', bloquee ? '' : [profil.ecole, profil.ville].filter(Boolean).join(' · '));
+  texteSiRempli('membreStatut', bloquee ? '' : profil.statutRechercheLabel);
+  texteSiRempli('membreBio', bloquee ? '' : profil.bio);
+  $('membreDomaines').replaceChildren(...profil.domaines.map((d) => el('span', 'skill-chip', d)));
+  $('membreDomaines').hidden = bloquee || !profil.domaines.length;
+
+  texteSiRempli('membreCherche', profil.cherche);
+  texteSiRempli('membrePropose', profil.propose);
+  $('membreColCherche').hidden = bloquee || !profil.cherche;
+  $('membreColPropose').hidden = bloquee || !profil.propose;
+  $('membreSeekOffer').hidden = $('membreColCherche').hidden && $('membreColPropose').hidden;
+  $('membreCompetences').replaceChildren(...profil.competences.map((c) => el('span', 'skill-chip', c)));
+  $('membreBlocCompetences').hidden = bloquee || !profil.competences.length;
+  $('membreDetails').hidden = $('membreSeekOffer').hidden && $('membreBlocCompetences').hidden;
+
+  // Actions, comme dans la fenêtre d'aperçu
+  $('membreDemande').hidden = !profil.peutDemander;
+  $('membreMessage').value = '';
+  majMotsMembre();
+  $('membreOuvrirChat').hidden = bloquee || !relation.conversationId || relation.conversationStatut === 'refusee';
+  const info = relation.jeBloque ? 'Tu as bloqué cette membre.'
+    : relation.conversationStatut === 'refusee' ? 'Cette membre n\'a pas accepté ta demande d\'échange.'
+    : !profil.messagesAutorises && !relation.conversationId ? 'Cette membre ne reçoit pas de demandes de messages privés.' : '';
+  texteSiRempli('membreInfo', info);
+  $('membreBloquer').textContent = relation.jeBloque ? 'Débloquer' : 'Bloquer';
+  $('membreSignaler').hidden = bloquee;
+  afficherConnexion(profil, relation);
+  afficherParcoursMembre(bloquee ? [] : profil.parcoursEntrees || []);
+
+  // Ses publications (aucun compteur affiché)
+  $('membreBlocPublications').hidden = bloquee;
+  $('membrePlus').hidden = true;
+  if (!bloquee) {
+    pageMembrePubs = 0;
+    const zone = $('membrePublications');
+    const res = await remplirListe(zone, { auteur: profil.id, vue: 'recent' }, { vide: `${profil.prenom} n'a encore rien publié.` });
+    suiteMembrePubs = res.suite;
+    // Seulement les 2 plus récentes, puis « Voir la suite »
+    const cartes = [...zone.querySelectorAll('.pub-post-card')];
+    cartes.forEach((c, i) => { c.hidden = i >= APERCU_PUBLICATIONS; });
+    $('membrePlus').hidden = !(cartes.length > APERCU_PUBLICATIONS || suiteMembrePubs);
+  }
+}
+let suiteMembrePubs = false;
+
+// ---------- Parcours structuré (formations, expériences, projets) ----------
+const TYPES_PARCOURS = ['formation', 'experience', 'projet'];
+const CONTRATS_PARCOURS = { stage: 'Stage', alternance: 'Alternance', emploi: 'Emploi', benevolat: 'Bénévolat' };
+const NOMS_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const LIBELLES_PARCOURS = {
+  formation: { titre: 'Diplôme ou formation', organisme: 'École / établissement' },
+  experience: { titre: 'Poste', organisme: 'Entreprise / structure' },
+  projet: { titre: 'Nom du projet', organisme: '' },
+};
+
+const formatMois = (v) => { const [a, m] = v.split('-'); return `${NOMS_MOIS[Number(m) - 1]} ${a}`; };
+const datesParcours = (e) => (e.debut ? `${formatMois(e.debut)} – ${e.fin ? formatMois(e.fin) : 'en cours'}` : '');
+
+// Une entrée du parcours. actions : boutons Modifier / Supprimer (Mon espace uniquement).
+function carteParcours(e, actions) {
+  const bloc = el('div', 'parcours-entree');
+  const texte = el('div', 'parcours-entree-texte');
+  texte.append(el('div', 'parcours-entree-titre', e.titre));
+  const org = [e.organisme, CONTRATS_PARCOURS[e.contrat]].filter(Boolean).join(' · ');
+  if (org) texte.append(el('div', 'parcours-entree-org', org));
+  const dates = datesParcours(e);
+  if (dates) texte.append(el('div', 'parcours-entree-dates', dates));
+  if (e.description) texte.append(el('p', 'parcours-entree-desc', e.description));
+  if (e.lien && e.lien.startsWith('https://')) {
+    const a = el('a', 'parcours-entree-lien', e.lien.replace(/^https:\/\//, ''));
+    a.href = e.lien;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    texte.append(a);
+  }
+  bloc.append(texte);
+  if (actions) bloc.append(actions);
+  return bloc;
+}
+
+// Listes déroulantes mois / année du formulaire
+function remplirMoisAnnee(selMois, selAnnee) {
+  selMois.append(new Option('Mois', ''));
+  NOMS_MOIS.forEach((m, i) => selMois.append(new Option(m, String(i + 1).padStart(2, '0'))));
+  selAnnee.append(new Option('Année', ''));
+  for (let a = new Date().getFullYear() + 6; a >= 1960; a--) selAnnee.append(new Option(String(a), String(a)));
+}
+remplirMoisAnnee($('parcDebutMois'), $('parcDebutAnnee'));
+remplirMoisAnnee($('parcFinMois'), $('parcFinAnnee'));
+for (const [cle, label] of Object.entries(CONTRATS_PARCOURS)) $('parcContrat').append(new Option(label, cle));
+
+// '' si vide, 'AAAA-MM' si complet, null si un seul des deux est choisi
+function lireMoisAnnee(selMois, selAnnee) {
+  if (!selMois.value && !selAnnee.value) return '';
+  if (!selMois.value || !selAnnee.value) return null;
+  return `${selAnnee.value}-${selMois.value}`;
+}
+function ecrireMoisAnnee(selMois, selAnnee, v) {
+  const [a, m] = v ? v.split('-') : ['', ''];
+  selAnnee.value = a;
+  selMois.value = m;
+}
+
+let mesEntreesParcours = [];
+let entreeEnEdition = null; // { type, id } (id null = ajout)
+// Mon parcours replié : 2 entrées par section, puis « Voir tout mon parcours ».
+const APERCU_PARCOURS = 2;
+let parcoursDeplie = false;
+$('plusMonParcours').addEventListener('click', () => { parcoursDeplie = !parcoursDeplie; chargerMonParcours(); });
+
+async function chargerMonParcours() {
+  try {
+    mesEntreesParcours = (await api('/api/parcours')).entrees;
+  } catch (e) {
+    toast(e.message);
+    return;
+  }
+  for (const type of TYPES_PARCOURS) {
+    const liste = mesEntreesParcours.filter((e) => e.type === type);
+    $(`mesParcours-${type}`).replaceChildren(...(liste.length ? liste.map((e, i) => {
+      const actions = el('div', 'parcours-entree-actions');
+      const modif = el('button', 'lien-action', 'Modifier');
+      modif.type = 'button';
+      modif.addEventListener('click', () => ouvrirFormParcours(type, e));
+      const suppr = el('button', 'lien-action danger', 'Supprimer');
+      suppr.type = 'button';
+      suppr.addEventListener('click', async () => {
+        if (!confirm('Supprimer cette entrée de ton parcours ?')) return;
+        try {
+          await api(`/api/parcours/${e.id}/supprimer`, { json: {} });
+          toast('Entrée supprimée');
+          chargerMonParcours();
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+      actions.append(modif, suppr);
+      const carte = carteParcours(e, actions);
+      carte.hidden = !parcoursDeplie && i >= APERCU_PARCOURS;
+      return carte;
+    }) : [el('p', 'parcours-vide', 'Rien pour le moment.')]));
+  }
+  const repliable = TYPES_PARCOURS.some((t) => mesEntreesParcours.filter((e) => e.type === t).length > APERCU_PARCOURS);
+  $('plusMonParcours').hidden = !repliable;
+  $('plusMonParcours').textContent = parcoursDeplie ? 'Voir moins' : 'Voir tout mon parcours';
+}
+
+// Ouvre le formulaire sous la bonne section, vide (ajout) ou rempli (modification).
+function ouvrirFormParcours(type, entree = null) {
+  entreeEnEdition = { type, id: entree ? entree.id : null };
+  const form = $('formParcours');
+  $(`mesParcours-${type}`).after(form);
+  $('parcTitreLabel').textContent = LIBELLES_PARCOURS[type].titre;
+  $('parcOrganismeLabel').textContent = LIBELLES_PARCOURS[type].organisme;
+  $('parcChampOrganisme').hidden = type === 'projet';
+  $('parcChampContrat').hidden = type !== 'experience';
+  $('parcChampDates').hidden = type === 'projet';
+  $('parcChampDescription').hidden = type === 'formation';
+  $('parcChampLien').hidden = type !== 'projet';
+  $('parcTitre').value = entree?.titre || '';
+  $('parcOrganisme').value = entree?.organisme || '';
+  $('parcContrat').value = entree?.contrat || '';
+  $('parcDescription').value = entree?.description || '';
+  $('parcLien').value = entree?.lien || '';
+  ecrireMoisAnnee($('parcDebutMois'), $('parcDebutAnnee'), entree?.debut);
+  ecrireMoisAnnee($('parcFinMois'), $('parcFinAnnee'), entree?.fin);
+  $('parcErreur').hidden = true;
+  form.hidden = false;
+  $('parcTitre').focus();
+}
+
+document.querySelectorAll('.js-ajout-parcours').forEach((b) => b.addEventListener('click', () => ouvrirFormParcours(b.dataset.type)));
+$('parcAnnuler').addEventListener('click', () => { $('formParcours').hidden = true; entreeEnEdition = null; });
+
+$('formParcours').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!entreeEnEdition) return;
+  const erreurForm = (msg) => { $('parcErreur').textContent = msg; $('parcErreur').hidden = false; };
+  const debut = lireMoisAnnee($('parcDebutMois'), $('parcDebutAnnee'));
+  const fin = lireMoisAnnee($('parcFinMois'), $('parcFinAnnee'));
+  if (debut === null || fin === null) return erreurForm('Pour une date, choisis le mois et l\'année.');
+  const corps = {
+    type: entreeEnEdition.type,
+    titre: $('parcTitre').value,
+    organisme: $('parcOrganisme').value,
+    contrat: $('parcContrat').value,
+    debut,
+    fin,
+    description: $('parcDescription').value,
+    lien: $('parcLien').value.trim(),
+  };
+  try {
+    await api(entreeEnEdition.id ? `/api/parcours/${entreeEnEdition.id}` : '/api/parcours', { json: corps });
+    $('formParcours').hidden = true;
+    toast(entreeEnEdition.id ? 'Entrée modifiée' : 'Entrée ajoutée');
+    entreeEnEdition = null;
+    chargerMonParcours();
+  } catch (err) {
+    erreurForm(err.message);
+  }
+});
+
+// Page profil d'une membre : seulement les sections qui ont des entrées (déjà triées par le serveur),
+// repliées à 2 entrées par section, puis « Voir tout le parcours ».
+let parcoursMembre = [];
+let parcoursMembreDeplie = false;
+function afficherParcoursMembre(entrees, { deplie = false } = {}) {
+  parcoursMembre = entrees;
+  parcoursMembreDeplie = deplie;
+  let repliable = false;
+  for (const type of TYPES_PARCOURS) {
+    const liste = entrees.filter((e) => e.type === type);
+    if (liste.length > APERCU_PARCOURS) repliable = true;
+    $(`membreParcours-${type}`).replaceChildren(...liste.map((e, i) => {
+      const carte = carteParcours(e);
+      carte.hidden = !deplie && i >= APERCU_PARCOURS;
+      return carte;
+    }));
+    $(`membreGroupe-${type}`).hidden = !liste.length;
+  }
+  $('membreBlocParcours').hidden = !entrees.length;
+  $('membrePlusParcours').hidden = !repliable;
+  $('membrePlusParcours').textContent = deplie ? 'Voir moins' : 'Voir tout le parcours';
+}
+$('membrePlusParcours').addEventListener('click', () => afficherParcoursMembre(parcoursMembre, { deplie: !parcoursMembreDeplie }));
+
+// ---------- Connexions ----------
+function boutonConnexion(texte, classe, action) {
+  const b = el('button', classe, texte);
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await action(); } catch (err) { toast(err.message); } finally { b.disabled = false; }
+  });
+  return b;
+}
+
+// Appelle une action de connexion et renvoie le nouvel état (aucune | envoyee | recue | connectees).
+async function actionConnexion(id, action) {
+  const r = await api(`/api/membres/${encodeURIComponent(id)}/connexion${action ? `/${action}` : ''}`, { json: {} });
+  return r.etat;
+}
+
+// Bouton de connexion sur la page profil d'une membre.
+function afficherConnexion(profil, relation) {
+  const zone = $('membreConnexion');
+  zone.hidden = relation.bloque;
+  if (relation.bloque) { zone.replaceChildren(); return; }
+  const maj = (etat) => { relation.connexion = etat; afficherConnexion(profil, relation); majBadgeConnexions(); };
+  const etat = relation.connexion || 'aucune';
+  if (etat === 'aucune') {
+    zone.replaceChildren(boutonConnexion('Se connecter', 'btn-edit-profile btn-publier', async () => {
+      const e = await actionConnexion(profil.id);
+      toast(e === 'connectees' ? `Vous êtes maintenant connectées` : 'Demande de connexion envoyée');
+      maj(e);
+    }));
+  } else if (etat === 'envoyee') {
+    zone.replaceChildren(
+      el('span', 'connexion-etat', 'Demande envoyée'),
+      boutonConnexion('Annuler', 'lien-action', async () => {
+        if (!confirm('Annuler ta demande de connexion ?')) return;
+        maj(await actionConnexion(profil.id, 'retirer'));
+        toast('Demande annulée');
+      }),
+    );
+  } else if (etat === 'recue') {
+    zone.replaceChildren(
+      el('span', 'connexion-etat', `${profil.prenom} souhaite se connecter avec toi`),
+      boutonConnexion('Accepter', 'btn-edit-profile btn-publier', async () => {
+        maj(await actionConnexion(profil.id, 'accepter'));
+        toast('Vous êtes maintenant connectées');
+      }),
+      boutonConnexion('Ignorer', 'btn-edit-profile', async () => {
+        maj(await actionConnexion(profil.id, 'ignorer'));
+        toast('Demande ignorée');
+      }),
+    );
+  } else {
+    zone.replaceChildren(
+      el('span', 'connexion-etat connectees', '✓ Connectées'),
+      boutonConnexion('Retirer la connexion', 'lien-action', async () => {
+        if (!confirm(`Retirer ta connexion avec ${profil.prenom} ?`)) return;
+        maj(await actionConnexion(profil.id, 'retirer'));
+        toast('Connexion retirée');
+      }),
+    );
+  }
+}
+
+// Mon espace : demandes reçues et mes connexions (visible seulement par moi).
+async function chargerConnexions() {
+  let r;
+  try {
+    r = await api('/api/connexions');
+  } catch (e) {
+    $('listeMesConnexions').replaceChildren(el('p', 'profile-empty', e.message));
+    return;
+  }
+  $('blocDemandesConnexion').hidden = !r.demandes.length;
+  afficherBadgeConnexions(r.demandes.length);
+  $('listeDemandesConnexion').replaceChildren(...r.demandes.map((m) => {
+    const ligne = el('div', 'ligne-connexion');
+    const boutons = el('div', 'boutons-connexion');
+    boutons.append(
+      boutonConnexion('Accepter', 'btn-edit-profile btn-publier', async () => {
+        await actionConnexion(m.id, 'accepter');
+        toast(`Tu es maintenant connectée avec ${m.prenom}`);
+        chargerConnexions();
+      }),
+      boutonConnexion('Ignorer', 'btn-edit-profile', async () => {
+        await actionConnexion(m.id, 'ignorer');
+        chargerConnexions();
+      }),
+    );
+    ligne.append(carteMembre(m, { page: true }), boutons);
+    return ligne;
+  }));
+  $('titreMesConnexions').textContent = `Mes connexions (${r.nombre})`;  $('listeMesConnexions').replaceChildren(...(r.connexions.length
+    ? r.connexions.map((m) => carteMembre(m, { page: true }))
+    : [el('p', 'profile-empty', 'Tu n\'as pas encore de connexion. Va sur le profil d\'une membre et clique sur « Se connecter ».')]));
+}
+
+$('membrePlus').addEventListener('click', async () => {
+  const zone = $('membrePublications');
+  const cachees = [...zone.querySelectorAll('.pub-post-card[hidden]')];
+  if (cachees.length) {
+    cachees.forEach((c) => { c.hidden = false; });
+  } else if (suiteMembrePubs) {
+    pageMembrePubs += 1;
+    const res = await remplirListe(zone, { auteur: membrePage.profil.id, vue: 'recent', page: pageMembrePubs }, { ajouter: true });
+    suiteMembrePubs = res.suite;
+  }
+  $('membrePlus').hidden = !suiteMembrePubs;
+});
+$('retourMembre').addEventListener('click', () => {
+  if (aNavigueDansLeSite) history.back(); else location.hash = 'membres';
+});
+$('membreEnvoyer').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/echanges', { json: { destinataireId: membrePage.profil.id, message: $('membreMessage').value } });
+    toast('Demande envoyée');
+    location.hash = `echanges/${r.id}`;
+  } catch (err) {
+    toast(err.message);
+  }
+});
+$('membreOuvrirChat').addEventListener('click', () => { location.hash = `echanges/${membrePage.relation.conversationId}`; });
+$('membreBloquer').addEventListener('click', async () => {
+  const { profil, relation } = membrePage;
+  if (!relation.jeBloque && !confirm(`Bloquer ${profil.prenom} ? Vous ne pourrez plus vous écrire.`)) return;
+  const r = await api(`/api/membres/${profil.id}/bloquer`, { json: {} });
+  toast(r.bloquee ? `${profil.prenom} est bloquée` : `${profil.prenom} est débloquée`);
+  ecranMembre(profil.id);
+});
+$('membreSignaler').addEventListener('click', () => ouvrirSignalement('membre', membrePage.profil.id));
 
 // ---------- Mes données ----------
 $('btnDonnees').addEventListener('click', () => {

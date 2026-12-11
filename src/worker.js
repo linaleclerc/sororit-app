@@ -25,6 +25,8 @@ import * as moderation from '../functions/api/admin/moderation.js';
 import * as agenda from '../functions/api/agenda.js';
 import * as echanges from '../functions/api/echanges.js';
 import * as compte from '../functions/api/compte.js';
+import * as connexions from '../functions/api/connexions.js';
+import * as parcours from '../functions/api/parcours.js';
 import { erreur } from './lib/outils.js';
 
 // Chaque route : un chemin (avec :id pour une partie variable) et son fichier.
@@ -57,6 +59,7 @@ const ROUTES = [
   ['/api/signalements', { onRequestPost: communaute.signaler }],
   ['/api/profil', { onRequestGet: profil.monProfil, onRequestPost: profil.modifierProfil }],
   ['/api/activite', { onRequestGet: profil.monActivite }],
+  ['/api/membres', { onRequestGet: profil.rechercherMembres }],
   ['/api/membres/:id', { onRequestGet: profil.profilMembre }],
   // Étape 3 : opportunités et événements
   ['/api/opportunites', { onRequestGet: agenda.listerOpportunites, onRequestPost: agenda.creerOpportunite }],
@@ -72,6 +75,17 @@ const ROUTES = [
   ['/api/echanges/:id/repondre', { onRequestPost: echanges.repondreDemande }],
   ['/api/echanges/:id/masquer', { onRequestPost: echanges.masquer }],
   ['/api/membres/:id/bloquer', { onRequestPost: echanges.bloquer }],
+  // Connexions entre membres (la liste n'est jamais lisible pour une autre membre)
+  ['/api/connexions', { onRequestGet: connexions.mesConnexions }],
+  ['/api/connexions/compteur', { onRequestGet: connexions.compteurDemandes }],
+  // Parcours structuré (formations, expériences, projets) de la membre connectée
+  ['/api/parcours', { onRequestGet: parcours.mesEntrees, onRequestPost: parcours.ajouter }],
+  ['/api/parcours/:id', { onRequestPost: parcours.modifier }],
+  ['/api/parcours/:id/supprimer', { onRequestPost: parcours.supprimer }],
+  ['/api/membres/:id/connexion', { onRequestPost: connexions.demander }],
+  ['/api/membres/:id/connexion/retirer', { onRequestPost: connexions.retirer }],
+  ['/api/membres/:id/connexion/accepter', { onRequestPost: connexions.accepter }],
+  ['/api/membres/:id/connexion/ignorer', { onRequestPost: connexions.ignorer }],
   ['/api/compte/export', { onRequestGet: compte.exporter }],
   ['/api/compte/supprimer', { onRequestPost: compte.supprimer }],
   ['/api/admin/signalements', { onRequestGet: moderation.listerSignalements }],

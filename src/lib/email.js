@@ -7,11 +7,11 @@ function echapper(t) {
 function gabarit(titre, paragraphes, bouton) {
   const corps = paragraphes.map((p) => `<p style="margin:0 0 14px;line-height:1.6">${echapper(p)}</p>`).join('');
   const lien = bouton
-    ? `<p style="margin:24px 0"><a href="${echapper(bouton.url)}" style="background:#35215e;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:600">${echapper(bouton.texte)}</a></p>
+    ? `<p style="margin:24px 0"><a href="${echapper(bouton.url)}" style="background:#4e3189;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:600">${echapper(bouton.texte)}</a></p>
        <p style="font-size:12px;color:#6b6178">Si le bouton ne marche pas, copie ce lien : ${echapper(bouton.url)}</p>`
     : '';
   return `<div style="font-family:Arial,sans-serif;color:#211a2c;max-width:520px;margin:auto;padding:24px">
-    <p style="font-size:22px;font-weight:700;margin:0 0 20px">Soror<span style="color:#35215e">IT</span></p>
+    <p style="font-size:22px;font-weight:700;margin:0 0 20px">Soror<span style="color:#4e3189">IT</span></p>
     <h1 style="font-size:18px;margin:0 0 16px">${echapper(titre)}</h1>${corps}${lien}
     <p style="font-size:12px;color:#6b6178;margin-top:28px">Tu reçois cet e-mail car ton adresse a été utilisée sur SororIT. Si ce n'est pas toi, ignore-le.</p></div>`;
 }

@@ -11,8 +11,8 @@
   --carte: #fffdfb;
   --encre: #211a2c;
   --doux: #6b6178;
-  --violet: #35215e;
-  --violet-2: #4b2e83;
+  --violet: #4e3189;
+  --violet-2: #5e3ea0;
   --lilas: #e4d9f5;
   --ligne: #d6c8ec;
   --rose: #c96b93;
@@ -36,7 +36,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Pages simples (connexion, inscription...) ---------- */
 .page-centre { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; gap: 20px; }
-.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 8px 30px rgba(53, 33, 94, 0.06); }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 8px 30px rgba(78,49,137, 0.06); }
 .carte.large { max-width: 680px; }
 .carte h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
 .carte .sous-titre { color: var(--doux); margin-bottom: 22px; font-size: 0.95rem; }

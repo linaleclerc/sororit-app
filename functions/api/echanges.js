@@ -204,5 +204,7 @@ export async function bloquer({ params, env, data }) {
   await env.DB.prepare('INSERT INTO blocages (bloqueuse_id, bloquee_id, cree_le) VALUES (?, ?, ?)').bind(moi.id, params.id, maintenant()).run();
   // Une demande en attente de cette personne est refusée automatiquement.
   await env.DB.prepare("UPDATE conversations SET statut = 'refusee' WHERE cle_paire = ? AND statut = 'en_attente'").bind(cleePaire(moi.id, params.id)).run();
+  // Bloquer supprime la connexion et les demandes de connexion entre nous (même clé de paire).
+  await env.DB.prepare('DELETE FROM connexions WHERE cle_paire = ?').bind(cleePaire(moi.id, params.id)).run();
   return json({ bloquee: true });
 }

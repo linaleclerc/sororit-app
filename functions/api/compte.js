@@ -20,7 +20,7 @@ export async function exporter({ env, data }) {
     domaines: (await tout('SELECT domaine FROM domaines_utilisatrice WHERE utilisatrice_id = ?')).map((r) => r.domaine),
     profil: await env.DB.prepare('SELECT parcours, ville, ecole, statut_recherche, bio, cherche, propose, competences, messages_autorises, couleur FROM profils WHERE utilisatrice_id = ?').bind(u.id).first(),
     publications: await tout('SELECT titre, contenu, categorie, domaine, tags, cree_le FROM publications WHERE auteur_id = ?'),
-    reponses: await tout('SELECT publication_id, contenu, cree_le FROM commentaires WHERE auteur_id = ?'),
+    reponses: await tout('SELECT publication_id, contenu, prive, cree_le FROM commentaires WHERE auteur_id = ?'),
     soutiens_donnes: await tout('SELECT publication_id, cree_le FROM soutiens WHERE utilisatrice_id = ?'),
     enregistrements: await tout('SELECT publication_id, cree_le FROM enregistrements WHERE utilisatrice_id = ?'),
     offres_partagees: await tout('SELECT titre, organisation, contrat, description, lien, cree_le FROM opportunites WHERE auteur_id = ?'),
@@ -29,6 +29,15 @@ export async function exporter({ env, data }) {
     messages_envoyes: await tout('SELECT conversation_id, contenu, cree_le FROM messages WHERE auteur_id = ?'),
     signalements_faits: await tout('SELECT type, motif, details, cree_le FROM signalements WHERE auteur_id = ?'),
     blocages: await tout('SELECT bloquee_id, cree_le FROM blocages WHERE bloqueuse_id = ?'),
+    parcours: await tout('SELECT type, titre, organisme, contrat, debut, fin, description, lien, cree_le FROM parcours_entrees WHERE utilisatrice_id = ?'),
+    // Une demande que l'autre a ignorée reste « en attente » pour la demandeuse : la décision de l'autre ne lui est pas révélée.
+    connexions: await tout(
+      `SELECT CASE WHEN demandeuse_id = ?1 THEN 'envoyee' ELSE 'recue' END AS sens,
+              CASE WHEN demandeuse_id = ?1 THEN destinataire_id ELSE demandeuse_id END AS membre_id,
+              CASE WHEN statut = 'refusee' AND demandeuse_id = ?1 THEN 'attente' ELSE statut END AS statut,
+              cree_le, accepte_le
+       FROM connexions WHERE demandeuse_id = ?1 OR destinataire_id = ?1`
+    ),
   };
   return new Response(JSON.stringify(donnees, null, 2), {
     headers: {

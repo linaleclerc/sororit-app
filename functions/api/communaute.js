@@ -37,8 +37,13 @@ export async function listerPublications({ request, env, data }) {
   let ordre = 'p.cree_le DESC';
   let limite = PAR_PAGE;
   if (vue === 'pour-toi') {
-    // D'abord les publications des domaines choisis par la membre, puis les autres, toujours des plus récentes aux plus anciennes.
-    ordre = `(p.domaine IN (SELECT domaine FROM domaines_utilisatrice WHERE utilisatrice_id = ?1)) DESC, p.cree_le DESC`;
+    // D'abord les publications de mes connexions acceptées, puis celles de mes domaines, puis les autres,
+    // chaque groupe des plus récentes aux plus anciennes. Les autres publications restent toutes visibles.
+    ordre = `(EXISTS (SELECT 1 FROM connexions cx WHERE cx.statut = 'acceptee'
+                AND ((cx.demandeuse_id = ?1 AND cx.destinataire_id = p.auteur_id)
+                  OR (cx.destinataire_id = ?1 AND cx.demandeuse_id = p.auteur_id)))) DESC,
+             (p.domaine IN (SELECT domaine FROM domaines_utilisatrice WHERE utilisatrice_id = ?1)) DESC,
+             p.cree_le DESC`;
   } else if (vue === 'une') {
     conditions.push('p.a_la_une_le IS NOT NULL');
     ordre = 'p.a_la_une_le DESC';
@@ -54,6 +59,14 @@ export async function listerPublications({ request, env, data }) {
     conditions.push('p.auteur_id = ?1');
   } else if (vue === 'membre') {
     ajouter('p.auteur_id = ?', texte(p.get('id'), 60));
+  }
+
+  // Publications d'une membre (page profil) : rien si l'une a bloqué l'autre.
+  const auteur = texte(p.get('auteur'), 60);
+  if (auteur) {
+    ajouter('p.auteur_id = ?', auteur);
+    conditions.push(`NOT EXISTS (SELECT 1 FROM blocages b WHERE (b.bloqueuse_id = ?1 AND b.bloquee_id = p.auteur_id)
+                                                          OR (b.bloqueuse_id = p.auteur_id AND b.bloquee_id = ?1))`);
   }
 
   const sql = `${SELECT_PUBLICATION}${conditions.length ? ' AND ' + conditions.join(' AND ') : ''}
@@ -96,18 +109,23 @@ export async function lirePublication({ params, env, data }) {
   const moi = data.utilisatrice;
   const r = await env.DB.prepare(`${SELECT_PUBLICATION} AND p.id = ?2`).bind(moi.id, params.id).first();
   if (!r) return erreur('Publication introuvable.', 404);
+  // Une réponse privée n'est renvoyée qu'à son autrice, à l'autrice de la publication et à l'admin.
+  const voitTout = r.auteur_id === moi.id || moi.role === 'admin' ? 1 : 0;
   const { results } = await env.DB.prepare(
-    `SELECT c.id, c.auteur_id, c.contenu, c.cree_le, u.prenom, pr.couleur
+    `SELECT c.id, c.auteur_id, c.contenu, c.prive, c.cree_le, u.prenom, pr.couleur
      FROM commentaires c JOIN utilisatrices u ON u.id = c.auteur_id AND u.statut = 'validee'
      LEFT JOIN profils pr ON pr.utilisatrice_id = c.auteur_id
-     WHERE c.publication_id = ? AND c.masque = 0 ORDER BY c.cree_le ASC LIMIT 200`
-  ).bind(params.id).all();
+     WHERE c.publication_id = ?1 AND c.masque = 0
+       AND (c.prive = 0 OR c.auteur_id = ?2 OR ?3 = 1)
+     ORDER BY c.cree_le ASC LIMIT 200`
+  ).bind(params.id, moi.id, voitTout).all();
   return json({
     publication: vuePublication(r, moi),
     commentaires: results.map((c) => ({
       id: c.id,
       auteur: { id: c.auteur_id, prenom: c.prenom, couleur: c.couleur || couleurPour(c.auteur_id) },
       contenu: c.contenu,
+      prive: !!c.prive,
       creeLe: c.cree_le,
       estAutrice: c.auteur_id === moi.id,
     })),
@@ -139,11 +157,14 @@ export async function commenter({ request, params, env, data }) {
   const c = await lireJson(request);
   const contenu = texte(c?.contenu, 2000);
   if (contenu.length < 2) return erreur('Ton commentaire est vide.');
-  if (!(await publicationVisible(env, params.id))) return erreur('Publication introuvable.', 404);
+  const pub = await publicationVisible(env, params.id);
+  if (!pub) return erreur('Publication introuvable.', 404);
   if (!(await limiter(env, `commenter:${moi.id}`, 40, 60))) return erreur('Trop de commentaires, réessaie dans une heure.', 429);
+  // Privée = visible seulement par l'autrice de la publication. Sans objet si c'est elle qui répond.
+  const prive = c?.prive === true && pub.auteur_id !== moi.id ? 1 : 0;
   const id = nouvelId();
-  await env.DB.prepare('INSERT INTO commentaires (id, publication_id, auteur_id, contenu, cree_le) VALUES (?, ?, ?, ?, ?)')
-    .bind(id, params.id, moi.id, contenu, maintenant()).run();
+  await env.DB.prepare('INSERT INTO commentaires (id, publication_id, auteur_id, contenu, prive, cree_le) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(id, params.id, moi.id, contenu, prive, maintenant()).run();
   return json({ ok: true, id });
 }
 
@@ -217,6 +238,14 @@ export async function signaler({ request, env, data }) {
   if (type === 'conversation') {
     const conv = await env.DB.prepare('SELECT 1 AS x FROM conversations WHERE id = ? AND (demandeuse_id = ? OR destinataire_id = ?)').bind(cible, moi.id, moi.id).first();
     if (!conv) return erreur('Discussion introuvable.', 404);
+  }
+  if (type === 'commentaire') {
+    // Une réponse privée ne peut être signalée que par celles qui peuvent la voir.
+    const com = await env.DB.prepare(
+      'SELECT c.prive, c.auteur_id, p.auteur_id AS autrice_pub FROM commentaires c JOIN publications p ON p.id = c.publication_id WHERE c.id = ?'
+    ).bind(cible).first();
+    const peutVoir = com && (!com.prive || com.auteur_id === moi.id || com.autrice_pub === moi.id || moi.role === 'admin');
+    if (!peutVoir) return erreur('Réponse introuvable.', 404);
   }
   if (!(await limiter(env, `signaler:${moi.id}`, 20, 60))) return erreur('Trop de signalements, réessaie plus tard.', 429);
   await env.DB.prepare(

@@ -2,6 +2,9 @@
 
 import { json, erreur, lireJson, texte, maintenant, DOMAINES } from '../../src/lib/outils.js';
 import { relation } from './echanges.js';
+import { etatConnexion } from './connexions.js';
+import { listerEntrees } from './parcours.js';
+import { limiter } from '../../src/lib/securite.js';
 import { STATUTS_RECHERCHE, exigerMembre, couleurPour, CATEGORIES, COULEURS } from '../../src/lib/communaute.js';
 
 async function chargerProfil(env, id) {
@@ -76,8 +79,61 @@ export async function profilMembre({ params, env, data }) {
   if (!p || p.statutCompte !== 'validee') return erreur('Membre introuvable.', 404);
   delete p.statutCompte;
   const rel = await relation(env, data.utilisatrice.id, p.id);
-  p.peutDemander = p.messagesAutorises && !rel.bloque && !rel.conversationId;
+  if (rel.bloque) {
+    // Elle m'a bloquée : le profil n'existe pas pour moi.
+    if (!rel.jeBloque) return erreur('Membre introuvable.', 404);
+    // Je l'ai bloquée : seulement de quoi la reconnaître et la débloquer, rien de son profil.
+    return json({
+      profil: { id: p.id, prenom: p.prenom, couleur: p.couleur, domaines: [], competences: [], messagesAutorises: false, peutDemander: false },
+      relation: rel,
+    });
+  }
+  p.peutDemander = p.messagesAutorises && !rel.conversationId;
+  // État de la connexion entre MOI et elle uniquement (jamais ses autres connexions ni leur nombre).
+  rel.connexion = await etatConnexion(env, data.utilisatrice.id, p.id);
+  p.parcoursEntrees = await listerEntrees(env, p.id);
   return json({ profil: p, relation: rel });
+}
+
+// Recherche de membres : prénom, parcours, école, compétences, domaines.
+// Seulement les comptes validés, jamais la personne connectée ni les personnes bloquées (dans un sens ou dans l'autre).
+// Ne renvoie que des informations déjà visibles sur le profil public : jamais d'e-mail.
+export async function rechercherMembres({ request, env, data }) {
+  const refus = exigerMembre(data);
+  if (refus) return refus;
+  const moi = data.utilisatrice;
+  const q = texte(new URL(request.url).searchParams.get('q'), 80).toLowerCase();
+  if (q.length < 2) return json({ membres: [] });
+  if (!(await limiter(env, `recherche-membres:${moi.id}`, 120, 10))) return erreur('Trop de recherches, fais une petite pause.', 429);
+
+  // Les caractères % et _ sont échappés pour être cherchés tels quels.
+  const motif = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+  const { results } = await env.DB.prepare(
+    `SELECT u.id, u.prenom, pr.parcours, pr.couleur,
+            (SELECT GROUP_CONCAT(d.domaine, ',') FROM domaines_utilisatrice d WHERE d.utilisatrice_id = u.id) AS domaines
+     FROM utilisatrices u
+     LEFT JOIN profils pr ON pr.utilisatrice_id = u.id
+     WHERE u.statut = 'validee' AND u.id != ?1
+       AND NOT EXISTS (SELECT 1 FROM blocages b
+                       WHERE (b.bloqueuse_id = ?1 AND b.bloquee_id = u.id) OR (b.bloqueuse_id = u.id AND b.bloquee_id = ?1))
+       AND (LOWER(u.prenom) LIKE ?2 ESCAPE '\\'
+            OR LOWER(pr.parcours) LIKE ?2 ESCAPE '\\'
+            OR LOWER(pr.ecole) LIKE ?2 ESCAPE '\\'
+            OR LOWER(pr.competences) LIKE ?2 ESCAPE '\\'
+            OR EXISTS (SELECT 1 FROM domaines_utilisatrice d2 WHERE d2.utilisatrice_id = u.id AND LOWER(d2.domaine) LIKE ?2 ESCAPE '\\'))
+     ORDER BY u.prenom COLLATE NOCASE
+     LIMIT 20`
+  ).bind(moi.id, motif).all();
+
+  return json({
+    membres: results.map((r) => ({
+      id: r.id,
+      prenom: r.prenom,
+      parcours: r.parcours || '',
+      couleur: r.couleur || couleurPour(r.id),
+      domaines: r.domaines ? r.domaines.split(',').filter(Boolean) : [],
+    })),
+  });
 }
 
 // Activité privée : visible uniquement par l'autrice.
