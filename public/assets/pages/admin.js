@@ -8,6 +8,11 @@ if (!etat.connectee || etat.utilisatrice.role !== 'admin') {
   location.replace('/accueil.html');
   throw new Error('accès refusé');
 }
+// Prénom en bas de la barre latérale.
+$('navMoiAvatar').textContent = (etat.utilisatrice.prenom || '?').charAt(0).toUpperCase();
+$('navMoiPrenom').textContent = etat.utilisatrice.prenom || '';
+$('navMoiParcours').textContent = 'Administratrice';
+$('navMoi').hidden = false;
 
 function el(tag, classe, texte) {
   const e = document.createElement(tag);

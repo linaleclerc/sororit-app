@@ -30,6 +30,17 @@ function el(tag, classe, texte) {
   return e;
 }
 
+// Prénom et parcours en bas de la barre latérale.
+function majNavMoi() {
+  const a = $('navMoiAvatar');
+  a.textContent = (monProfil.prenom || '?').charAt(0).toUpperCase();
+  if (monProfil.couleur) a.style.background = monProfil.couleur;
+  $('navMoiPrenom').textContent = monProfil.prenom || '';
+  $('navMoiParcours').textContent = monProfil.parcours || '';
+  $('navMoi').hidden = false;
+}
+majNavMoi();
+
 function toast(message) {
   const t = $('appToast');
   t.textContent = message;
@@ -89,26 +100,35 @@ const CLASSE_BADGE = {
   encouragement: 'encouragement',
 };
 
-// ---------- Carte de publication ----------
+// ---------- Publication ----------
+// Présentation « en marge » : la marge porte la date, l'autrice et la catégorie ;
+// le corps porte le titre, le texte, les mots-clés et les actions.
 function cartePublication(p, { detail = false } = {}) {
-  const carte = el('article', 'pub-post-card');
-  const tete = el('div', 'pub-post-header');
+  const classes = ['pub-post-card', 'publication', CLASSE_BADGE[p.categorie], p.aLaUne && 'est-une', detail && 'est-detail'];
+  const carte = el('article', classes.filter(Boolean).join(' '));
+
+  const marge = el('div', 'pub-marge');
+  const date = el('time', 'pub-date', ilYa(p.creeLe));
+  date.dateTime = p.creeLe;
   const auteur = el('div', 'pub-author-info');
   auteur.append(avatar('pub-author-avatar', p.auteur));
   const details = el('div', 'pub-author-details');
   details.append(el('div', 'name', p.auteur.prenom));
-  details.append(el('div', 'meta', [p.auteur.parcours, p.auteur.ville, ilYa(p.creeLe)].filter(Boolean).join(' · ')));
+  const sousTitre = [p.auteur.parcours, p.auteur.ville].filter(Boolean).join(' · ');
+  if (sousTitre) details.append(el('div', 'meta', sousTitre));
   auteur.append(details);
   auteur.addEventListener('click', (e) => { e.stopPropagation(); ouvrirProfil(p.auteur.id); });
 
   const badges = el('div', 'post-badges');
   if (p.aLaUne) badges.append(el('span', 'badge-une', 'À la une'));
   badges.append(el('span', `pub-badge-post ${CLASSE_BADGE[p.categorie] || ''}`, p.categorieLabel));
-  tete.append(auteur, badges);
+  marge.append(date, auteur, badges);
 
+  const corps = el('div', 'pub-corps');
   const titre = el('h3', 'home-post-title', p.titre);
   const contenu = el('p', `pub-post-content${detail ? ' full' : ''}`, p.contenu);
-  carte.append(tete, titre, contenu);
+  corps.append(titre, contenu);
+  carte.append(marge, corps);
 
   if (p.tags.length || p.domaine) {
     const tags = el('div', 'home-tags');
@@ -118,7 +138,7 @@ function cartePublication(p, { detail = false } = {}) {
       tag.addEventListener('click', (e) => { e.stopPropagation(); location.hash = `publications?tag=${encodeURIComponent(t)}`; });
       tags.append(tag);
     }
-    carte.append(tags);
+    corps.append(tags);
   }
 
   const pied = el('div', 'pub-post-footer');
@@ -142,7 +162,7 @@ function cartePublication(p, { detail = false } = {}) {
     garder.classList.toggle('active', r.enregistree);
     toast(r.enregistree ? 'Ajoutée à tes enregistrés' : 'Retirée de tes enregistrés');
   });
-  pied.append(repondre, soutien, garder);
+  pied.append(soutien, repondre, garder);
 
   const menu = el('div', 'post-menu');
   if (detail && EST_ADMIN) {
@@ -173,8 +193,18 @@ function cartePublication(p, { detail = false } = {}) {
     signal.addEventListener('click', (e) => { e.stopPropagation(); ouvrirSignalement('publication', p.id); });
     menu.append(signal);
   }
-  pied.append(menu);
-  carte.append(pied);
+  // Menu « ⋯ » au bout de la ligne d'actions : Signaler, Supprimer, Mettre à la une (mêmes actions qu'avant).
+  const plus = el('details', 'post-plus');
+  const resume = el('summary', null, '⋯');
+  resume.title = 'Plus d\'actions';
+  resume.setAttribute('aria-label', 'Plus d\'actions');
+  plus.append(resume, menu);
+  plus.addEventListener('click', (e) => {
+    e.stopPropagation(); // ouvrir le menu ne doit pas ouvrir la publication
+    if (e.target.closest('.post-menu')) plus.open = false;
+  });
+  pied.append(plus);
+  corps.append(pied);
 
   if (!detail) carte.addEventListener('click', () => { location.hash = `publication/${p.id}`; });
   return carte;
@@ -236,12 +266,16 @@ window.addEventListener('hashchange', router);
 // ---------- Accueil ----------
 async function ecranAccueil() {
   $('homePrenom').textContent = monProfil.prenom;
-  const [une, nv, t, pourToi] = await Promise.all([
+  const [une, nv, t, pourToi, evs, offres] = await Promise.all([
     api('/api/publications?vue=une').catch(() => ({ publications: [] })),
     api('/api/publications?vue=nouvelles-voix').catch(() => ({ publications: [] })),
     api('/api/tendances').catch(() => ({ tags: [] })),
     api('/api/publications?vue=pour-toi').catch(() => ({ publications: [] })),
+    api('/api/evenements').catch(() => null),
+    api('/api/opportunites').catch(() => null),
   ]);
+  accueilEvenements(evs);
+  accueilOpportunites(offres);
   // Une publication n'apparaît qu'une fois sur l'accueil.
   const dejaVues = new Set();
   const garder = (liste) => liste.filter((p) => !dejaVues.has(p.id) && dejaVues.add(p.id));
@@ -265,13 +299,61 @@ async function ecranAccueil() {
   const pubs = garder(pourToi.publications).slice(0, 8);
   const liste = $('listeAccueil');
   if (!pubs.length) {
-    liste.replaceChildren(el('div', 'empty-state', dejaVues.size ? 'Tu as tout vu pour le moment.' : 'Personne n\'a encore publié. Lance-toi avec « Partager quelque chose » !'));
+    liste.replaceChildren(blocVide(dejaVues.size ? 'Tu as tout vu pour le moment.' : 'Personne n\'a encore publié.', '#publier', 'Partager quelque chose'));
   } else {
     liste.replaceChildren(...pubs.map((p) => cartePublication(p)));
     const lien = el('a', 'voir-tout', 'Voir toutes les publications →');
     lien.href = '#publications';
     liste.append(lien);
   }
+}
+
+// Message court + bouton pour créer, quand une section de l'accueil est vide.
+function blocVide(message, href, libelle) {
+  const bloc = el('div', 'empty-state cote-vide');
+  const lien = el('a', 'btn-secondary', libelle);
+  lien.href = href;
+  bloc.append(el('p', null, message), lien);
+  return bloc;
+}
+
+// Colonne de droite : les 3 prochains événements (déjà triés par date de début par l'API).
+function accueilEvenements(r) {
+  const zone = $('accueilEvenements');
+  if (!r) return zone.replaceChildren(el('p', 'cote-erreur', 'Impossible de charger les événements.'));
+  const liste = r.evenements.slice(0, 3);
+  if (!liste.length) return zone.replaceChildren(blocVide('Aucun événement à venir.', '#proposer-evenement', '+ Proposer un événement'));
+  zone.replaceChildren(...liste.map((ev) => {
+    const [date, heure] = ev.debut.split('T');
+    const [, mois, jour] = date.split('-');
+    const item = el('a', 'cote-item');
+    item.href = '#evenements';
+    const boite = el('span', 'cote-date');
+    boite.append(el('span', 'cote-date-jour', String(Number(jour))), el('span', 'cote-date-mois', MOIS[Number(mois) - 1]));
+    const texte = el('span', 'cote-item-texte');
+    texte.append(el('span', 'cote-item-titre', ev.titre),
+      el('span', 'cote-item-meta', [heure ? heure.replace(':', 'h') : null, ev.formatLabel, ev.lieu].filter(Boolean).join(' · ')));
+    item.append(boite, texte);
+    return item;
+  }));
+}
+
+// Colonne de droite : les 3 dernières opportunités (les plus récentes de la première page).
+function accueilOpportunites(r) {
+  const zone = $('accueilOpportunites');
+  if (!r) return zone.replaceChildren(el('p', 'cote-erreur', 'Impossible de charger les opportunités.'));
+  const liste = [...r.opportunites].sort((a, b) => (a.creeLe < b.creeLe ? 1 : -1)).slice(0, 3);
+  if (!liste.length) return zone.replaceChildren(blocVide('Aucune offre pour le moment.', '#proposer-offre', '+ Partager une offre'));
+  zone.replaceChildren(...liste.map((o) => {
+    const item = el('a', 'cote-item cote-offre');
+    item.href = '#opportunites';
+    const texte = el('span', 'cote-item-texte');
+    texte.append(el('span', 'cote-item-titre', o.titre),
+      el('span', 'cote-item-meta', [o.organisation, o.contratLabel, o.ville].filter(Boolean).join(' · ')),
+      el('time', 'cote-item-date', ilYa(o.creeLe)));
+    item.append(texte);
+    return item;
+  }));
 }
 
 // ---------- Membres ----------
@@ -331,6 +413,36 @@ async function chargerPublications(ajouter = false) {
   const r = await remplirListe($('listePublications'), params, { vide: 'Aucune publication ne correspond à ta recherche.', ajouter });
   $('plusPublications').hidden = !r.suite;
 }
+
+// Spectre des thématiques : une pastille par thématique, qui règle le menu déroulant #pubCategory
+// (il reste la source du filtre lue par chargerPublications).
+function remplirSpectre() {
+  $('spectreThemes').replaceChildren(...[...$('pubCategory').options].map((o) => {
+    const b = el('button', `spectre-item ${CLASSE_BADGE[o.value] || 'toutes'}`, o.textContent);
+    b.type = 'button';
+    b.dataset.valeur = o.value;
+    b.addEventListener('click', () => {
+      $('pubCategory').value = o.value;
+      majSpectre();
+      chargerPublications();
+    });
+    return b;
+  }));
+  majSpectre();
+}
+function majSpectre() {
+  document.querySelectorAll('#spectreThemes .spectre-item').forEach((b) => {
+    const actif = b.dataset.valeur === $('pubCategory').value;
+    b.classList.toggle('on', actif);
+    b.setAttribute('aria-pressed', String(actif));
+  });
+}
+remplirSpectre();
+$('pubCategory').addEventListener('change', majSpectre);
+
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('details.post-plus[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+});
 
 function ecranPublications(tag) {
   tagPubs = tag || null;
@@ -628,6 +740,7 @@ $('formProfil').addEventListener('submit', async (e) => {
       },
     });
     monProfil = r.profil;
+    majNavMoi();
     toast('Profil enregistré');
     ecranMonEspace();
   } catch (err) {
