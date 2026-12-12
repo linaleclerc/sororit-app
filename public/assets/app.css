@@ -1497,12 +1497,12 @@ a.lien-action:hover { color: var(--iris-fonce); }
 @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2'); }
 
 :root {
-  --iris: #5d3cab;
-  --iris-fonce: #46258f;
-  --iris-voile: #e3daf5;
+  --iris: #4b3388;
+  --iris-fonce: #362463;
+  --iris-voile: #ece6f6;
   --voile-2: #f6f3fc;
-  --aubergine: #1c1530;
-  --encre: #2c243d;
+  --aubergine: #2a2342;
+  --encre: #352d48;
   --gris: #7f7992;
   --brume: #ece7f6;
   --surface: #ffffff;
@@ -1540,7 +1540,7 @@ header.site-header { background: #fbf9fe; padding: 22px 18px 20px; border-right:
 .nav-item:hover { background-color: var(--iris-voile); color: var(--aubergine); }
 .nav-item.active, .nav-item.active:hover {
   background: var(--iris); color: #fff; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(123, 92, 198, .28);
+  box-shadow: 0 4px 12px rgba(75, 51, 136, .3);
 }
 .nav-item.active::before { display: none; }
 .nav-item.active svg { stroke: #fff; }
@@ -1553,6 +1553,13 @@ header.site-header { background: #fbf9fe; padding: 22px 18px 20px; border-right:
 }
 .nav-ensemble span { position: relative; z-index: 1; display: block; }
 .nav-ensemble-vague { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Vagues des encarts « Ensemble, allons plus loin » et « Fais-toi connaître » en violet nuit
+   (le dégradé #degVague sert aux deux encarts) */
+#degVague stop:first-child { stop-color: #4b3388; }
+#degVague stop:last-child { stop-color: #2a2342; }
+.nav-ensemble-vague path:nth-of-type(2) { fill: #2a2342; opacity: .55; }
+.carte-profil-vague path:nth-of-type(1) { opacity: .45; }
+.carte-profil-vague path:nth-of-type(2) { fill: #4b3388; }
 .nav-ensemble-etoile { position: relative; z-index: 1; width: 16px; height: 16px; fill: #8d6fd9; display: block; margin-bottom: 10px; }
 .nav-moi { margin-top: 14px; padding: 12px 8px 0; }
 .nav-moi-avatar { font-family: var(--sans); font-weight: 600; }
@@ -1619,9 +1626,21 @@ header.site-header { background: #fbf9fe; padding: 22px 18px 20px; border-right:
 .bandeau {
   position: relative; overflow: hidden; border-radius: 18px; padding: 34px 38px 32px; margin-bottom: 22px;
   min-height: 210px; color: #fff; border: 0;
-  background: linear-gradient(100deg, #3f2389 0%, #50329f 40%, #6a4cbb 75%, #876acc 100%);
+  background: linear-gradient(100deg, #2a2342 0%, #34285a 45%, #4b3388 80%, #6a52a8 100%);
 }
 .bandeau .bandeau-vagues { position: absolute; right: 0; top: 0; width: 68%; height: 100%; pointer-events: none; }
+/* Courbes et étoiles éclaircies pour ressortir sur le fond violet nuit
+   (les propriétés CSS l'emportent sur les attributs du SVG d'accueil.html) */
+#degV1 stop:first-child { stop-opacity: .42; }
+#degV1 stop:last-child { stop-opacity: .06; }
+#degV2 stop:first-child { stop-color: #8a72cf; stop-opacity: .6; }
+#degV2 stop:last-child { stop-color: #6a52a8; stop-opacity: .45; }
+#degV3 stop:first-child { stop-color: #9c86dc; stop-opacity: .15; }
+#degV3 stop:last-child { stop-color: #9c86dc; stop-opacity: .55; }
+.bandeau-vagues path:nth-of-type(3) { fill: #a48fe0; opacity: .35; }
+.bandeau-vagues path:nth-of-type(5) { opacity: .26; }
+.bandeau-vagues path:nth-of-type(6) { opacity: 1; }
+.bandeau-vagues path:nth-of-type(7) { opacity: .8; }
 .bandeau > *:not(svg) { position: relative; z-index: 1; }
 .bandeau .badge-community, .accueil-note { display: none; }
 #screen-accueil .bandeau h1.home-h1 {
