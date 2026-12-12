@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/app.css?v=11">
 <script type="module" src="/assets/pages/app.js"></script>
 </head>
 <body>
 <div class="app-shell">
   <header class="site-header">
-    <a class="brand" href="#accueil">Soror<span class="it">IT</span></a>
+    <a class="brand" href="#accueil"><svg class="brand-etoile" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="degEtoile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a68be6"/><stop offset="1" stop-color="#5b3db0"/></linearGradient></defs><path d="M12 1.5c.7 5.6 3 8.4 9.5 10.5-6.5 2.1-8.8 4.9-9.5 10.5-.7-5.6-3-8.4-9.5-10.5C9 9.9 11.3 7.1 12 1.5z" fill="url(#degEtoile)"/></svg><span>Soror<span class="it">IT</span></span></a>
     <nav class="nav-icons" id="mainNav">
       <a href="#accueil" class="nav-item" data-screen="accueil" title="Accueil">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -57,6 +57,11 @@
         </button>
       </div>
     </nav>
+    <div class="nav-ensemble" aria-hidden="true">
+      <svg class="nav-ensemble-vague" viewBox="0 0 200 150" preserveAspectRatio="none"><defs><linearGradient id="degVague" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b59bea"/><stop offset="1" stop-color="#6a4bb8"/></linearGradient></defs><path d="M200 34 C140 66,120 150,30 150 L200 150Z" fill="url(#degVague)"/><path d="M200 70 C160 92,150 150,92 150 L200 150Z" fill="#4b2e95" opacity=".6"/></svg>
+      <svg class="nav-ensemble-etoile" viewBox="0 0 24 24"><path d="M12 1.5c.7 5.6 3 8.4 9.5 10.5-6.5 2.1-8.8 4.9-9.5 10.5-.7-5.6-3-8.4-9.5-10.5C9 9.9 11.3 7.1 12 1.5z"/></svg>
+      <span>Ensemble,<br>allons plus loin</span>
+    </div>
     <a href="#mon-espace" class="nav-moi" id="navMoi" hidden>
       <span class="nav-moi-avatar" id="navMoiAvatar"></span>
       <span class="nav-moi-texte"><b id="navMoiPrenom"></b><span id="navMoiParcours"></span></span>
@@ -65,20 +70,59 @@
 
   <main class="app-main">
 
+    <div class="topbar">
+      <form class="topbar-recherche" id="rechercheGlobale" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="rechercheGlobaleChamp" placeholder="Rechercher une publication…" autocomplete="off" aria-label="Rechercher une publication">
+      </form>
+      <div class="topbar-actions">
+        <div class="notif" id="notif">
+          <button type="button" class="topbar-icone notif-bouton" id="notifBouton" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanneau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+            <span class="topbar-point" id="notifPoint" hidden></span>
+          </button>
+          <div class="notif-panneau" id="notifPanneau" hidden>
+            <p class="notif-entete">Notifications</p>
+            <ul class="notif-liste" id="notifListe"></ul>
+            <p class="notif-vide" id="notifVide" hidden>Aucune notification ces 30 derniers jours.</p>
+          </div>
+        </div>
+        <a href="#echanges" class="topbar-icone" title="Échanges" aria-label="Échanges">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>
+          <span class="topbar-point" id="topbarPoint" hidden></span>
+        </a>
+        <a href="#mon-espace" class="topbar-moi" title="Mon Espace" aria-label="Mon Espace">
+          <span class="topbar-avatar" id="topbarAvatar"></span>
+        </a>
+      </div>
+    </div>
+
     <!-- Accueil -->
     <section class="screen" id="screen-accueil" hidden>
+      <header class="accueil-bienvenue bandeau">
+        <svg class="bandeau-vagues" viewBox="0 0 700 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="degV1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/></linearGradient>
+            <linearGradient id="degV2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7a" stop-opacity=".85"/><stop offset="1" stop-color="#2a1460" stop-opacity=".55"/></linearGradient>
+            <linearGradient id="degV3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b2a99" stop-opacity=".2"/><stop offset="1" stop-color="#4b2a99" stop-opacity=".85"/></linearGradient>
+          </defs>
+          <path d="M210 220 C290 120,420 40,700 10 L700 220Z" fill="url(#degV1)"/>
+          <path d="M300 220 C380 140,500 92,700 78 L700 220Z" fill="url(#degV2)"/>
+          <path d="M430 220 C500 170,600 150,700 150 L700 220Z" fill="#24104f" opacity=".55"/>
+          <path d="M380 0 C450 70,560 104,700 110 L700 0Z" fill="url(#degV3)"/>
+          <path d="M560 0 C580 46,630 66,700 70 L700 0Z" fill="#ffffff" opacity=".18"/>
+          <path d="M12 1.5c.7 5.6 3 8.4 9.5 10.5-6.5 2.1-8.8 4.9-9.5 10.5-.7-5.6-3-8.4-9.5-10.5C9 9.9 11.3 7.1 12 1.5z" fill="#fff" opacity=".9" transform="translate(250 34) scale(.9)"/>
+          <path d="M12 1.5c.7 5.6 3 8.4 9.5 10.5-6.5 2.1-8.8 4.9-9.5 10.5-.7-5.6-3-8.4-9.5-10.5C9 9.9 11.3 7.1 12 1.5z" fill="#fff" opacity=".6" transform="translate(470 40) scale(.55)"/>
+        </svg>
+        <h1 class="home-h1">Bienvenue sur SororIT, <span id="homePrenom"></span></h1>
+        <p class="home-hero-text">Un espace pour partager, apprendre et grandir ensemble entre femmes dans la tech et les sciences, sans classement et sans jugement.</p>
+        <div class="button-group accueil-actions">
+          <a href="#publier" class="btn-bandeau">Partager quelque chose</a>
+          <a href="#publications" class="btn-bandeau-second">Voir les publications</a>
+        </div>
+      </header>
       <div class="accueil-grille">
         <div class="accueil-fil">
-          <header class="accueil-bienvenue">
-            <div class="badge-community">Communauté</div>
-            <h1 class="home-h1">Bonjour <span id="homePrenom"></span></h1>
-            <p class="home-hero-text">Une communauté pour les femmes dans la tech et les sciences : partager des expériences, des projets, des ressources, des avis, des événements et des opportunités, sans classement et sans jugement.</p>
-            <div class="button-group accueil-actions">
-              <a href="#publier" class="btn-primary">Partager quelque chose</a>
-              <a href="#publications" class="btn-secondary">Voir les publications</a>
-            </div>
-            <p class="accueil-note">Chaque femme peut partager quelque chose d'utile : une expérience, une ressource, un parcours, une idée ou un encouragement.</p>
-          </header>
 
           <div class="accueil-bloc" id="blocUne" hidden>
             <h2 class="feed-title">À la une</h2>
@@ -111,6 +155,13 @@
               <a href="#opportunites" class="carte-cote-lien">Toutes les opportunités</a>
             </div>
             <div class="cote-liste" id="accueilOpportunites"></div>
+          </section>
+
+          <section class="carte-cote carte-profil">
+            <svg class="carte-profil-vague" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M200 20 C150 60,140 160,60 160 L200 160Z" fill="url(#degVague)" opacity=".55"/><path d="M12 1.5c.7 5.6 3 8.4 9.5 10.5-6.5 2.1-8.8 4.9-9.5 10.5-.7-5.6-3-8.4-9.5-10.5C9 9.9 11.3 7.1 12 1.5z" fill="#6a4bb8" transform="translate(160 14) scale(.8)"/></svg>
+            <h2 class="carte-profil-titre">Fais-toi connaître</h2>
+            <p class="carte-profil-texte">Dis ce que tu cherches et ce que tu proposes dans ton espace, pour que les bonnes personnes te trouvent.</p>
+            <a href="#mon-espace" class="btn-profil">Compléter mon profil</a>
           </section>
 
           <div class="carte-cote" id="blocTendances" hidden>

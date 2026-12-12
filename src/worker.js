@@ -27,6 +27,7 @@ import * as echanges from '../functions/api/echanges.js';
 import * as compte from '../functions/api/compte.js';
 import * as connexions from '../functions/api/connexions.js';
 import * as parcours from '../functions/api/parcours.js';
+import * as notifications from '../functions/api/notifications.js';
 import { erreur } from './lib/outils.js';
 
 // Chaque route : un chemin (avec :id pour une partie variable) et son fichier.
@@ -86,7 +87,9 @@ const ROUTES = [
   ['/api/membres/:id/connexion/retirer', { onRequestPost: connexions.retirer }],
   ['/api/membres/:id/connexion/accepter', { onRequestPost: connexions.accepter }],
   ['/api/membres/:id/connexion/ignorer', { onRequestPost: connexions.ignorer }],
-  ['/api/compte/export', { onRequestGet: compte.exporter }],
+  // Notifications calculées à partir des données existantes (pas de table dédiée)
+  ['/api/notifications', notifications],
+  ['/api/compte/export',{ onRequestGet: compte.exporter }],
   ['/api/compte/supprimer', { onRequestPost: compte.supprimer }],
   ['/api/admin/signalements', { onRequestGet: moderation.listerSignalements }],
   ['/api/admin/signalements/:id/traiter', { onRequestPost: moderation.traiterSignalement }],

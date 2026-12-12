@@ -38,6 +38,11 @@ function majNavMoi() {
   $('navMoiPrenom').textContent = monProfil.prenom || '';
   $('navMoiParcours').textContent = monProfil.parcours || '';
   $('navMoi').hidden = false;
+  const t = $('topbarAvatar');
+  if (t) {
+    t.textContent = a.textContent;
+    if (monProfil.couleur) t.style.background = monProfil.couleur;
+  }
 }
 majNavMoi();
 
@@ -498,6 +503,13 @@ async function chargerSujets() {
   }));
 }
 let minuteurRecherche;
+// Recherche de la barre du haut : elle cherche dans les publications (même recherche que l'onglet Publications).
+$('rechercheGlobale').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('pubSearch').value = $('rechercheGlobaleChamp').value.trim();
+  if (location.hash.replace('#', '') === 'publications') chargerPublications();
+  else location.hash = 'publications';
+});
 $('pubSearch').addEventListener('input', () => { clearTimeout(minuteurRecherche); minuteurRecherche = setTimeout(() => chargerPublications(), 350); });
 $('pubCategory').addEventListener('change', () => chargerPublications());
 $('plusPublications').addEventListener('click', () => chargerPublications(true));
@@ -651,6 +663,12 @@ function puces(conteneur, liste, vide) {
   conteneur.replaceChildren(...(liste.length ? liste.map((x) => el('span', 'skill-chip', x)) : [el('span', 'private-hint', vide)]));
 }
 
+// Texte d'un bloc de Mon Espace, ou phrase d'invitation (style discret) s'il est vide.
+function blocTexte(e, valeur, invitation) {
+  e.textContent = valeur || invitation;
+  e.classList.toggle('bloc-vide', !valeur);
+}
+
 function ecranMonEspace() {
   montrerVueProfil('profilVue');
   const p = monProfil;
@@ -663,8 +681,8 @@ function ecranMonEspace() {
   $('profStatut').hidden = !p.statutRechercheLabel;
   $('profStatut').textContent = p.statutRechercheLabel;
   $('profBio').textContent = p.bio;
-  $('profCherche').textContent = p.cherche || '—';
-  $('profPropose').textContent = p.propose || '—';
+  blocTexte($('profCherche'), p.cherche, 'Dis ce que tu cherches : un stage, des conseils, une binôme… Ajoute-le dans « Modifier le profil ».');
+  blocTexte($('profPropose'), p.propose, 'Partage ce que tu peux apporter aux autres membres. Ajoute-le dans « Modifier le profil ».');
   puces($('profCompetences'), p.competences, 'Aucune compétence ajoutée');
   puces($('profDomaines'), p.domaines, 'Aucun domaine');
   afficherMesPublications();
@@ -1030,13 +1048,13 @@ function carteEvenement(ev) {
   info.append(pied);
 
   const actions = el('div', 'event-actions');
-  const b = el('button', `btn-register${ev.participe ? ' is-registered' : ''}`, ev.participe ? 'Je participe ✓' : 'Je participe');
+  const b = el('button', `btn-register${ev.participe ? ' is-registered' : ''}`, ev.participe ? 'Inscrite' : 'Je participe');
   b.type = 'button';
   b.addEventListener('click', async () => {
     const r = await api(`/api/evenements/${ev.id}/participer`, { json: {} });
     ev.participe = r.participe;
     b.classList.toggle('is-registered', r.participe);
-    b.textContent = r.participe ? 'Je participe ✓' : 'Je participe';
+    b.textContent = r.participe ? 'Inscrite' : 'Je participe';
     toast(r.participe ? 'Ajouté à « Je participe »' : 'Participation retirée');
   });
   actions.append(b);
@@ -1123,6 +1141,7 @@ async function majBadge() {
     const r = await api('/api/echanges/compteur');
     $('badgeEchanges').hidden = !r.total;
     $('badgeEchanges').textContent = r.total > 9 ? '9+' : String(r.total);
+    if ($('topbarPoint')) $('topbarPoint').hidden = !r.total;
   } catch { /* hors ligne : on réessaiera */ }
   majBadgeConnexions();
 }
@@ -1138,6 +1157,106 @@ async function majBadgeConnexions() {
 }
 majBadge();
 setInterval(majBadge, 60_000);
+
+// ---------- Notifications (cloche de la barre du haut) ----------
+// La date de la notification la plus récente déjà vue est gardée dans localStorage (par compte).
+// On garde la date fournie par le serveur, pas l'horloge du navigateur, pour éviter les décalages.
+const CLE_NOTIFS_VUES = `sororit:notifications-vues:${MOI.id}`;
+let notifications = [];
+let vueALOuverture = null; // pendant que le panneau est ouvert, les nouvelles restent en gras
+
+function lireDerniereVue() {
+  try { return localStorage.getItem(CLE_NOTIFS_VUES) || ''; } catch { return ''; }
+}
+function ecrireDerniereVue(date) {
+  try { localStorage.setItem(CLE_NOTIFS_VUES, date); } catch { /* stockage indisponible : tant pis */ }
+}
+
+function courtTitre(titre) {
+  const t = titre || '';
+  return t.length > 60 ? `${t.slice(0, 57).trimEnd()}…` : t;
+}
+
+// Phrase et destination de chaque type de notification.
+function decrireNotification(n) {
+  const p = n.personne.prenom || 'Une membre';
+  switch (n.type) {
+    case 'connexion_recue': return { phrase: `${p} veut se connecter avec toi`, lien: '#mon-espace' };
+    case 'connexion_acceptee': return { phrase: `${p} a accepté ta demande de connexion`, lien: `#membre/${encodeURIComponent(n.personne.id)}` };
+    case 'echange_recu': return { phrase: `${p} souhaite échanger avec toi`, lien: `#echanges/${encodeURIComponent(n.cible)}` };
+    case 'echange_accepte': return { phrase: `${p} a accepté ta demande d'échange`, lien: `#echanges/${encodeURIComponent(n.cible)}` };
+    case 'reponse': return { phrase: `${p} a répondu à ta publication « ${courtTitre(n.titre)} »`, lien: `#publication/${encodeURIComponent(n.cible)}` };
+    default: return null;
+  }
+}
+
+const panneauNotifs = $('notifPanneau');
+const boutonNotifs = $('notifBouton');
+const notifOuvert = () => !panneauNotifs.hidden;
+
+function marquerNotificationsVues() {
+  if (notifications.length) ecrireDerniereVue(notifications[0].date);
+  $('notifPoint').hidden = true;
+}
+
+function afficherNotifications() {
+  const vue = lireDerniereVue();
+  const liste = $('notifListe');
+  liste.replaceChildren();
+  for (const n of notifications) {
+    const d = decrireNotification(n);
+    if (!d) continue;
+    const li = el('li');
+    const a = el('a', 'notif-item');
+    a.href = d.lien;
+    if (n.date > (vueALOuverture ?? vue)) a.classList.add('nouvelle');
+    a.append(el('span', 'notif-initiale', (n.personne.prenom || '?').charAt(0).toUpperCase()));
+    const texte = el('span', 'notif-texte');
+    texte.append(el('span', 'notif-phrase', d.phrase), el('span', 'notif-date', ilYa(n.date)));
+    a.append(texte);
+    a.addEventListener('click', () => {
+      fermerNotifications();
+      // Même adresse que l'écran actuel : hashchange ne se déclenche pas, on relance l'affichage.
+      if (location.hash === d.lien) router();
+    });
+    li.append(a);
+    liste.append(li);
+  }
+  $('notifVide').hidden = liste.childElementCount > 0;
+  $('notifPoint').hidden = !(notifications.length && notifications[0].date > vue);
+  if (notifOuvert()) marquerNotificationsVues();
+}
+
+async function chargerNotifications() {
+  try {
+    notifications = (await api('/api/notifications')).notifications || [];
+    afficherNotifications();
+  } catch { /* hors ligne : on réessaiera */ }
+}
+
+function ouvrirNotifications() {
+  vueALOuverture = lireDerniereVue();
+  panneauNotifs.hidden = false;
+  boutonNotifs.setAttribute('aria-expanded', 'true');
+  afficherNotifications(); // affichage immédiat, puis rafraîchissement ci-dessous
+  chargerNotifications();
+}
+function fermerNotifications() {
+  if (!notifOuvert()) return;
+  panneauNotifs.hidden = true;
+  boutonNotifs.setAttribute('aria-expanded', 'false');
+  vueALOuverture = null;
+  afficherNotifications(); // les notifications vues ne sont plus en gras
+}
+
+boutonNotifs.addEventListener('click', () => (notifOuvert() ? fermerNotifications() : ouvrirNotifications()));
+document.addEventListener('click', (e) => { if (!$('notif').contains(e.target)) fermerNotifications(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && notifOuvert()) { fermerNotifications(); boutonNotifs.focus(); }
+});
+
+chargerNotifications();
+setInterval(chargerNotifications, 60_000);
 
 async function ecranEchanges(id) {
   afficher('echanges');
@@ -1620,7 +1739,7 @@ function afficherConnexion(profil, relation) {
     );
   } else {
     zone.replaceChildren(
-      el('span', 'connexion-etat connectees', '✓ Connectées'),
+      el('span', 'connexion-etat connectees', 'Connectées'),
       boutonConnexion('Retirer la connexion', 'lien-action', async () => {
         if (!confirm(`Retirer ta connexion avec ${profil.prenom} ?`)) return;
         maj(await actionConnexion(profil.id, 'retirer'));

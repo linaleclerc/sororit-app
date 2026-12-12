@@ -432,3 +432,24 @@ textarea { min-height: 130px; resize: vertical; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Direction « Lumière » : même police et mêmes violets que l'application. */
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2'); }
+:root {
+  --iris: #7b5cc6; --iris-fonce: #5e40b0; --iris-voile: #efeafa;
+  --aubergine: #2a2340; --encre: #3a334c; --gris: #8a849b; --brume: #f5f2fb; --surface: #ffffff; --trait: #ece8f4;
+  --serif: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --forme: 14px;
+}
+h1, h2, h3 { font-weight: 700; letter-spacing: -.025em; }
+em, i { font-style: normal; }
+.marque { display: inline-flex; align-items: center; gap: 0 !important; font-weight: 700 !important; letter-spacing: -.02em; }
+.marque::before, .marque::after { display: none !important; }
+.marque span, .marque i { font-style: normal !important; margin: 0 !important; padding: 0 !important; }
+.heros h1 em { font-style: normal; }
+.auth-panneau .citation { font-style: normal; font-weight: 600; letter-spacing: -.02em; }
