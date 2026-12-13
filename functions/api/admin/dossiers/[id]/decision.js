@@ -1,7 +1,7 @@
 // Validation ou refus d'un dossier. La pièce d'identité est supprimée dans les deux cas.
 
 import { json, erreur, lireJson, texte, maintenant, nouvelId, origine } from '../../../../../src/lib/outils.js';
-import { envoyerEmail } from '../../../../../src/lib/email.js';
+import { envoyerEmail, prenomEmail } from '../../../../../src/lib/email.js';
 
 export async function onRequestPost({ request, params, env, data }) {
   const corps = await lireJson(request);
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, params, env, data }) {
     ? {
         a: u.email, prenom: u.prenom,
         sujet: 'Bienvenue dans SororIT !',
-        titre: `Bienvenue dans SororIT, ${u.prenom} !`,
+        titre: `Bienvenue dans SororIT, ${prenomEmail(u.prenom)} !`,
         paragraphes: [
           'Ton compte est validé. Tu fais maintenant partie de la communauté.',
           'SororIT est un espace pour partager tes expériences, poser tes questions, trouver des opportunités et rencontrer d\'autres femmes dans la tech et les sciences, sans classement et sans jugement.',
@@ -51,7 +51,7 @@ export async function onRequestPost({ request, params, env, data }) {
         sujet: 'Ton inscription à SororIT',
         titre: 'Ton dossier n\'a pas encore pu être validé',
         paragraphes: [
-          `Bonjour ${u.prenom}, merci pour ton inscription. Nous n'avons pas pu valider ton dossier pour la raison suivante.`,
+          `Bonjour ${prenomEmail(u.prenom)}, merci pour ton inscription. Nous n'avons pas pu valider ton dossier pour la raison suivante.`,
           motif,
           'Pas d\'inquiétude, tu peux corriger ton dossier et le renvoyer depuis ton compte. Nous le regarderons à nouveau.',
         ],

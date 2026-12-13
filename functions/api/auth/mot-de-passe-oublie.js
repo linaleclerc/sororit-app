@@ -1,6 +1,6 @@
 import { json, erreur, lireJson, normaliserEmail, origine } from '../../../src/lib/outils.js';
 import { limiter, ipDe, creerJeton } from '../../../src/lib/securite.js';
-import { envoyerEmail } from '../../../src/lib/email.js';
+import { envoyerEmail, prenomEmail } from '../../../src/lib/email.js';
 
 export async function onRequestPost({ request, env }) {
   const corps = await lireJson(request);
@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
       sujet: 'Réinitialise ton mot de passe',
       titre: 'Mot de passe oublié ?',
       paragraphes: [
-        `Bonjour ${u.prenom}, tu as demandé à changer ton mot de passe SororIT.`,
+        `Bonjour ${prenomEmail(u.prenom)}, tu as demandé à changer ton mot de passe SororIT.`,
         'Le lien est valable une heure.',
       ],
       bouton: { texte: 'Choisir un nouveau mot de passe', url: `${origine(request)}/nouveau-mot-de-passe.html#${jeton}` },

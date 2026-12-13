@@ -1,6 +1,6 @@
 // Fonctions liées aux comptes : vue publique, e-mails de vérification, rôle admin.
 
-import { envoyerEmail } from './email.js';
+import { envoyerEmail, prenomEmail } from './email.js';
 import { creerJeton } from './securite.js';
 import { age, origine } from './outils.js';
 
@@ -32,7 +32,7 @@ export async function envoyerVerification(request, env, u) {
     prenom: u.prenom,
     sujet: 'Confirme ton adresse e-mail',
     apercu: 'Plus qu\'une étape pour créer ton compte.',
-    titre: `Bienvenue ${u.prenom} !`,
+    titre: `Bienvenue ${prenomEmail(u.prenom)} !`,
     paragraphes: [
       'Merci de rejoindre SororIT. Il reste une petite étape avant de créer ton compte, confirmer ton adresse e-mail.',
       'Le lien est valable 24 heures.',
