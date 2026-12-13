@@ -29,19 +29,34 @@ export async function onRequestPost({ request, params, env, data }) {
     ? {
         a: u.email, prenom: u.prenom,
         sujet: 'Bienvenue dans SororIT !',
-        titre: `C'est validé, ${u.prenom} !`,
-        paragraphes: ['Ton compte SororIT est validé. Tu peux maintenant rejoindre la communauté.'],
+        titre: `Bienvenue dans SororIT, ${u.prenom} !`,
+        paragraphes: [
+          'Ton compte est validé. Tu fais maintenant partie de la communauté.',
+          'SororIT est un espace pour partager tes expériences, poser tes questions, trouver des opportunités et rencontrer d\'autres femmes dans la tech et les sciences, sans classement et sans jugement.',
+          'Que tu sois étudiante, professionnelle, en reconversion ou simplement curieuse, tu as ta place parmi nous.',
+        ],
+        etapes: {
+          titre: 'Et maintenant ?',
+          liste: [
+            'Complète ton profil, avec ce que tu cherches et ce que tu proposes.',
+            'Présente-toi ou pose ta première question dans les publications.',
+            'Découvre les membres qui partagent tes domaines.',
+          ],
+        },
         bouton: { texte: 'Entrer dans SororIT', url: `${site}/connexion.html` },
+        signature: true,
       }
     : {
         a: u.email, prenom: u.prenom,
         sujet: 'Ton inscription à SororIT',
-        titre: 'Ton dossier n\'a pas pu être validé',
+        titre: 'Ton dossier n\'a pas encore pu être validé',
         paragraphes: [
-          `Bonjour ${u.prenom}, nous n'avons pas pu valider ton inscription pour la raison suivante : ${motif}`,
-          'Tu peux corriger ton dossier et le renvoyer depuis ton compte.',
+          `Bonjour ${u.prenom}, merci pour ton inscription. Nous n'avons pas pu valider ton dossier pour la raison suivante.`,
+          motif,
+          'Pas d\'inquiétude, tu peux corriger ton dossier et le renvoyer depuis ton compte. Nous le regarderons à nouveau.',
         ],
         bouton: { texte: 'Modifier mon dossier', url: `${site}/dossier.html` },
+        signature: true,
       });
 
   return json({ ok: true, statut });

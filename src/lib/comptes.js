@@ -31,9 +31,14 @@ export async function envoyerVerification(request, env, u) {
     a: u.email,
     prenom: u.prenom,
     sujet: 'Confirme ton adresse e-mail',
+    apercu: 'Plus qu\'une étape pour créer ton compte.',
     titre: `Bienvenue ${u.prenom} !`,
-    paragraphes: ['Il reste une étape pour créer ton compte SororIT. Clique sur le bouton pour confirmer ton adresse e-mail. Le lien est valable 24 heures.'],
+    paragraphes: [
+      'Merci de rejoindre SororIT. Il reste une petite étape avant de créer ton compte, confirmer ton adresse e-mail.',
+      'Le lien est valable 24 heures.',
+    ],
     bouton: { texte: 'Confirmer mon adresse', url },
+    signature: true,
   });
 }
 

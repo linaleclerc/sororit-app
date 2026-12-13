@@ -18,9 +18,11 @@ export async function onRequestPost({ request, env }) {
       titre: 'Mot de passe oublié ?',
       paragraphes: [
         `Bonjour ${u.prenom}, tu as demandé à changer ton mot de passe SororIT.`,
-        'Le lien est valable une heure. Si tu n\'as rien demandé, tu peux ignorer cet e-mail, ton mot de passe ne changera pas.',
+        'Le lien est valable une heure.',
       ],
       bouton: { texte: 'Choisir un nouveau mot de passe', url: `${origine(request)}/nouveau-mot-de-passe.html#${jeton}` },
+      apresBouton: ['Si tu n\'as rien demandé, ignore cet e-mail, ton mot de passe ne changera pas.'],
+      signature: false,
     });
   }
   return json({ ok: true }); // même réponse dans tous les cas

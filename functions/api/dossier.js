@@ -88,6 +88,7 @@ export async function onRequestPost({ request, env, data }) {
       titre: 'Un nouveau dossier attend ta validation',
       paragraphes: ['Une nouvelle inscription attend ta décision dans l\'espace admin.'],
       bouton: { texte: 'Ouvrir l\'espace admin', url: `${origine(request)}/admin.html` },
+      signature: false,
     });
   }
   return json({ ok: true });
