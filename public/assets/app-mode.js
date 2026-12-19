@@ -17,6 +17,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Sur téléphone, la phrase complète ne tient pas dans la barre de recherche.
+    var champ = document.getElementById('rechercheGlobaleChamp');
+    if (champ && window.matchMedia) {
+      var long = champ.placeholder;
+      var mq = window.matchMedia('(max-width: 760px)');
+      var majChamp = function () { champ.placeholder = mq.matches ? 'Rechercher une personne, un sujet…' : long; };
+      majChamp();
+      if (mq.addEventListener) mq.addEventListener('change', majChamp);
+    }
+
     var b = document.getElementById('modeBouton');
     if (!b) return;
     majBouton(b);

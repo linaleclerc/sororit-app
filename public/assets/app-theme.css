@@ -318,22 +318,24 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   html { font-size: 14px; }
   body { font-size: 14px; line-height: 1.45; }
 
-  /* Barre du haut : une seule ligne */
-  .topbar { position: sticky; top: 0; min-height: 0; height: 52px; padding: 0 12px; gap: 8px; }
-  .topbar-marque { display: block; flex: none; font-weight: 700; font-size: 18px; letter-spacing: -.04em; color: var(--encre); }
+  /* Barre du haut, ligne 1 : SororIT à gauche ; mode, notifications, échanges, avatar à droite.
+     Ligne 2 : la recherche sur toute la largeur. */
+  .topbar { position: sticky; top: 0; min-height: 0; height: auto; display: flex; flex-wrap: wrap; align-items: center; padding: 6px 12px 8px; gap: 4px 8px; }
+  .topbar-marque { display: block; flex: 1 1 auto; order: 1; font-weight: 700; font-size: 20px; letter-spacing: -.04em; color: var(--encre); }
   .topbar-marque .it { color: var(--violet); }
-  .topbar-recherche { height: 34px; padding: 0 10px; gap: 6px; border-radius: 8px; }
-  .topbar-recherche svg { width: 15px; height: 15px; }
-  .topbar-recherche input { padding: 0; font-size: 13px; }
-  .topbar-actions { gap: 0; }
-  .topbar-icone, .mode-bouton { width: 34px; height: 34px; padding: 0; justify-content: center; }
-  .topbar-icone svg, .mode-bouton svg { width: 20px; height: 20px; }
+  .topbar-actions { order: 2; gap: 2px; margin-left: auto; }
+  .topbar-recherche { order: 3; flex: 1 0 100%; width: 100%; max-width: none; height: 38px; padding: 0 12px; gap: 8px; border-radius: 10px; }
+  .topbar-recherche svg { width: 16px; height: 16px; }
+  .topbar-recherche input { padding: 0; font-size: 14px; }
+  .topbar-icone, .mode-bouton { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .topbar-icone svg, .mode-bouton svg { width: 21px; height: 21px; }
   .mode-bouton span { display: none; }
-  .topbar-actions > a.topbar-icone, .topbar-moi { display: none; } /* Échanges et Mon Espace sont dans la barre du bas */
-  .notif-panneau { top: 56px; }
-  .recherche-panneau { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; }
+  .topbar-moi { margin-left: 4px; }
+  .topbar-avatar { width: 30px; height: 30px; font-size: 13px; }
+  .notif-panneau { position: fixed; top: 52px; left: 8px; right: 8px; width: auto; }
+  .recherche-panneau { position: fixed; top: 100px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 170px); overflow-y: auto; }
 
-  /* Barre du bas : 5 onglets avec icône */
+  /* Barre du bas : 5 onglets avec icône (Échanges et Mon Espace sont en haut) */
   .app-shell { display: block; }
   header.site-header {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; height: auto;
@@ -342,7 +344,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   }
   :root[data-mode=dark] header.site-header { background: #1c0f3af2; }
   header.site-header .brand, .nav-moi, .nav-bas,
-  .nav-item[data-screen="membres"], .nav-item[data-screen="evenements"], .nav-item[data-screen="a-propos"] { display: none; }
+  .nav-item[data-screen="echanges"], .nav-item[data-screen="mon-espace"], .nav-item[data-screen="a-propos"] { display: none; }
   .nav-icons { flex-direction: row; justify-content: space-around; gap: 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
   .nav-item {
     flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
