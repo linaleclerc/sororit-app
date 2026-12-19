@@ -21,6 +21,9 @@ let monProfil = (await api('/api/profil')).profil;
 $('navAdmin').hidden = !EST_ADMIN;
 $('navAdminSep').hidden = !EST_ADMIN;
 $('navLogout').addEventListener('click', deconnexion);
+// Sur téléphone, Déconnexion et l'Espace admin sont dans Mon Espace (rubrique « Plus »).
+$('espaceAdmin').hidden = !EST_ADMIN;
+$('espaceDeconnexion').addEventListener('click', deconnexion);
 
 // ---------- Outils d'affichage ----------
 function el(tag, classe, texte) {
@@ -503,9 +506,115 @@ async function chargerSujets() {
   }));
 }
 let minuteurRecherche;
-// Recherche de la barre du haut : elle cherche dans les publications (même recherche que l'onglet Publications).
+// ---------- Recherche globale (barre du haut) ----------
+// Pendant la frappe : membres, publications, opportunités et événements, 3 résultats par groupe.
+// Entrée : toutes les publications qui correspondent (comme avant).
+const ICONES_RECHERCHE = {
+  offre: 'M3 7h18v13H3zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18',
+  evenement: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  publication: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
+};
+function iconeRecherche(nom) {
+  const boite = el('span', 'recherche-ico');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', ICONES_RECHERCHE[nom]);
+  svg.append(path);
+  boite.append(svg);
+  return boite;
+}
+function itemRecherche(debut, titre, meta, action) {
+  const b = el('button', 'recherche-item');
+  b.type = 'button';
+  const texte = el('span', 'recherche-item-texte');
+  texte.append(el('span', 'recherche-item-titre', titre));
+  if (meta) texte.append(el('span', 'recherche-item-meta', meta));
+  b.append(debut, texte);
+  b.addEventListener('click', () => { fermerRecherche(); action(); });
+  return b;
+}
+function groupeRecherche(titre, items, voirTout) {
+  if (!items.length) return null;
+  const g = el('div', 'recherche-groupe');
+  const tete = el('div', 'recherche-groupe-titre');
+  tete.append(el('span', null, titre));
+  if (voirTout) {
+    const b = el('button', null, 'Tout voir');
+    b.type = 'button';
+    b.addEventListener('click', () => { fermerRecherche(); voirTout(); });
+    tete.append(b);
+  }
+  g.append(tete, ...items);
+  return g;
+}
+function allerVers(ecran, champ, q, charger) {
+  $(champ).value = q;
+  if (location.hash.replace('#', '') === ecran) charger();
+  else location.hash = ecran;
+}
+function fermerRecherche() {
+  $('recherchePanneau').hidden = true;
+  $('rechercheGlobaleChamp').setAttribute('aria-expanded', 'false');
+}
+let minuteurGlobal;
+let numRechercheGlobale = 0;
+async function rechercheGlobale() {
+  const q = $('rechercheGlobaleChamp').value.trim();
+  const panneau = $('recherchePanneau');
+  const n = ++numRechercheGlobale;
+  if (q.length < 2) return fermerRecherche();
+  const rien = { membres: [], publications: [], opportunites: [], evenements: [] };
+  const [m, p, o, ev] = await Promise.all([
+    api(`/api/membres?${new URLSearchParams({ q })}`).catch(() => rien),
+    api(`/api/publications?${new URLSearchParams({ vue: 'recent', q })}`).catch(() => rien),
+    api(`/api/opportunites?${new URLSearchParams({ q })}`).catch(() => rien),
+    api(`/api/evenements?${new URLSearchParams({ q })}`).catch(() => rien),
+  ]);
+  if (n !== numRechercheGlobale) return; // une frappe plus récente a pris le relais
+  const groupes = [
+    groupeRecherche('Membres', (m.membres || []).slice(0, 3).map((x) => itemRecherche(
+      avatar('pub-author-avatar', x), x.prenom, x.parcours, () => ouvrirProfil(x.id))),
+    () => allerVers('membres', 'membresRecherche', q, chargerMembres)),
+    groupeRecherche('Publications', (p.publications || []).slice(0, 3).map((x) => itemRecherche(
+      iconeRecherche('publication'), x.titre, [x.categorieLabel, x.auteur && x.auteur.prenom].filter(Boolean).join(' · '),
+      () => { location.hash = `publication/${x.id}`; })),
+    () => allerVers('publications', 'pubSearch', q, chargerPublications)),
+    groupeRecherche('Opportunités', (o.opportunites || []).slice(0, 3).map((x) => itemRecherche(
+      iconeRecherche('offre'), x.titre, [x.organisation, x.contratLabel, x.ville].filter(Boolean).join(' · '),
+      () => allerVers('opportunites', 'jobRecherche', q, chargerOffres))),
+    () => allerVers('opportunites', 'jobRecherche', q, chargerOffres)),
+    groupeRecherche('Événements', (ev.evenements || []).slice(0, 3).map((x) => {
+      const [date] = x.debut.split('T');
+      const [, mois, jour] = date.split('-');
+      return itemRecherche(iconeRecherche('evenement'), x.titre, [`${Number(jour)} ${MOIS[Number(mois) - 1]}`, x.lieu].filter(Boolean).join(' · '),
+        () => allerVers('evenements', 'evRecherche', q, chargerEvenements));
+    }),
+    () => allerVers('evenements', 'evRecherche', q, chargerEvenements)),
+  ].filter(Boolean);
+  panneau.replaceChildren(...(groupes.length ? groupes : [el('p', 'recherche-vide', `Aucun résultat pour « ${q} ».`)]));
+  panneau.hidden = false;
+  $('rechercheGlobaleChamp').setAttribute('aria-expanded', 'true');
+}
+$('rechercheGlobaleChamp').addEventListener('input', () => { clearTimeout(minuteurGlobal); minuteurGlobal = setTimeout(rechercheGlobale, 300); });
+$('rechercheGlobaleChamp').addEventListener('focus', () => { if ($('rechercheGlobaleChamp').value.trim().length >= 2 && $('recherchePanneau').childElementCount) $('recherchePanneau').hidden = false; });
+$('rechercheGlobale').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { fermerRecherche(); $('rechercheGlobaleChamp').blur(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const items = [...$('recherchePanneau').querySelectorAll('.recherche-item')];
+    if (!items.length || $('recherchePanneau').hidden) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    const suivant = e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+    items[suivant].focus();
+  }
+});
+document.addEventListener('click', (e) => { if (!$('rechercheGlobale').contains(e.target)) fermerRecherche(); });
+window.addEventListener('hashchange', fermerRecherche);
 $('rechercheGlobale').addEventListener('submit', (e) => {
   e.preventDefault();
+  fermerRecherche();
   $('pubSearch').value = $('rechercheGlobaleChamp').value.trim();
   if (location.hash.replace('#', '') === 'publications') chargerPublications();
   else location.hash = 'publications';

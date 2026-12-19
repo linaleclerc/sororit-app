@@ -1,70 +1,69 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Créer mon compte | SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<script src="/assets/site.js?v=1"></script>
 <script type="module" src="/assets/pages/inscription.js"></script>
 </head>
 <body>
+
+<div class="halos" aria-hidden="true">
+  <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+</div>
+
 <main class="auth">
+  <button class="mode" type="button"></button>
 
-  <section class="auth-panneau">
-    <a class="marque" href="/">Soror<span>IT</span></a>
-    <div class="corps">
-      <span class="point" aria-hidden="true"></span>
-      <p class="citation">Chaque parcours mérite sa place, sans avoir à se justifier.</p>
-      <p class="precision">Chaque inscription est relue par l'équipe, pour que l'espace reste sûr et bienveillant.</p>
-    </div>
-    <div class="pied-panneau">
-      <a href="/charte.html">La charte</a>
-      <a href="/confidentialite.html">Confidentialité</a>
-    </div>
+  <section class="auth-g">
+    <a class="wm" href="/">Soror<span>IT</span></a>
+    <h1>Un espace doux,<br><span>rien que pour nous.</span></h1>
+    <p class="mots" id="mots" aria-hidden="true"><span class="on">Ni <s>likes</s>.</span><span>Ni <s>abonnés</s>.</span><span>Ni <s>classement</s>.</span><span>Juste des parcours.</span></p>
+    <p class="note">Inscription gratuite, relue par l'équipe. Ta pièce d'identité sert seulement à vérifier ton compte, puis elle est supprimée.</p>
   </section>
 
-  <section class="auth-forme">
-    <div class="carte-pile">
-      <a class="retour-site" href="/">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
-        Retour à l'accueil
-      </a>
-      <div class="carte">
-        <h1>Créer mon compte</h1>
-        <p class="sous-titre">Quelques minutes, puis un dossier présenté à l'équipe.</p>
+  <section class="carte">
+    <nav class="onglets" aria-label="Connexion ou inscription">
+      <a href="/connexion.html">Me connecter</a>
+      <a class="on" href="/inscription.html" aria-current="page">Créer mon compte</a>
+    </nav>
 
-        <div id="message" class="message" hidden></div>
-        <form id="formulaire" novalidate>
-          <div class="champ">
-            <label for="prenom">Prénom</label>
-            <input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="50" required>
-          </div>
-          <div class="champ">
-            <label for="email">Adresse e-mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="champ">
-            <label for="motDePasse">Mot de passe</label>
-            <input id="motDePasse" name="motDePasse" type="password" autocomplete="new-password" minlength="10" required>
-            <span class="aide">10 caractères minimum. Une phrase facile à retenir marche très bien.</span>
-          </div>
-          <div class="champ">
-            <label for="dateNaissance">Date de naissance</label>
-            <input id="dateNaissance" name="dateNaissance" type="date" required>
-            <span class="aide">SororIT est ouvert à partir de 15 ans. Ta date de naissance n'est jamais affichée.</span>
-          </div>
-          <label class="case">
-            <input id="charte" type="checkbox" required>
-            <span>J'ai lu et j'accepte la <a href="/charte.html" target="_blank">charte</a> et la <a href="/confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
-          </label>
-          <button class="btn btn-plein" type="submit">Créer mon compte</button>
-        </form>
+    <div class="etap3" aria-hidden="true"><div class="on">Ton compte</div><div>Ton parcours</div><div>Bienvenue</div></div>
+    <h2>Bienvenue parmi nous.</h2>
+    <p>Une adresse e-mail et un mot de passe. Deux minutes suffisent.</p>
+
+    <div id="message" class="message" hidden></div>
+    <form id="formulaire" novalidate>
+      <div class="champ">
+        <label for="prenom">Prénom</label>
+        <input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="50" placeholder="Ton prénom" required>
       </div>
-      <p class="pied-carte">Déjà un compte ? <a href="/connexion.html">Me connecter</a></p>
-    </div>
+      <div class="champ">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="prenom@exemple.fr" required>
+      </div>
+      <div class="champ">
+        <label for="motDePasse">Mot de passe</label>
+        <input id="motDePasse" name="motDePasse" type="password" autocomplete="new-password" minlength="10" required>
+        <span class="aide">10 caractères minimum. Une phrase facile à retenir marche très bien.</span>
+      </div>
+      <div class="champ">
+        <label for="dateNaissance">Date de naissance</label>
+        <input id="dateNaissance" name="dateNaissance" type="date" required>
+        <span class="aide">SororIT est ouvert à partir de 15 ans. Ta date de naissance n'est jamais affichée.</span>
+      </div>
+      <label class="case">
+        <input id="charte" type="checkbox" required>
+        <span>J'ai lu et j'accepte la <a href="/charte.html" target="_blank">charte</a> et la <a href="/confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
+      </label>
+      <button class="btn b1 plein" type="submit">Créer mon compte</button>
+    </form>
+    <p class="petit">Déjà un compte ? <a href="/connexion.html">Me connecter</a></p>
   </section>
-
 </main>
+
 </body>
 </html>

@@ -1,126 +1,105 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SororIT | Partager sans comparer, grandir ensemble</title>
 <meta name="description" content="SororIT réunit les femmes dans la tech et les sciences : retours d'expérience, opportunités, événements et échanges privés, sans compteurs ni classement.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/vitrine.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<script src="/assets/site.js?v=1"></script>
 <script type="module" src="/assets/pages/index.js"></script>
 </head>
 <body>
 
 <a class="aller-contenu" href="#contenu">Aller au contenu</a>
 
-<header class="entete">
-  <div class="entete-dedans">
-    <a class="wordmark" href="/">Soror<span>IT</span></a>
-    <nav class="liens-nav" aria-label="Navigation principale">
-      <a href="#communaute">La communauté</a>
-      <a href="#fonctionnement">Comment ça marche</a>
-      <a href="/charte.html">La charte</a>
-    </nav>
-    <div class="entete-actions">
-      <a class="btn btn-ghost btn-sm" href="/connexion.html">Me connecter</a>
-      <a class="btn btn-primary btn-sm" href="/inscription.html">Créer mon compte</a>
-    </div>
+<div class="halos" aria-hidden="true">
+  <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span><span class="blob blob-4"></span>
+</div>
+
+<header class="entete"><div class="wrap"><div class="bar">
+  <a class="wm" href="/">Soror<span>IT</span></a>
+  <nav class="nav-v" aria-label="Navigation principale">
+    <a href="#communaute">La communauté</a>
+    <a href="#fonctionnement">Comment ça marche</a>
+    <a href="/charte.html">La charte</a>
+  </nav>
+  <div class="act">
+    <button class="mode" type="button"></button>
+    <a class="btn b2 bsm" href="/connexion.html">Me connecter</a>
+    <a class="btn b1 bsm" href="/inscription.html">Créer mon compte</a>
   </div>
-</header>
+</div></div></header>
 
 <main id="contenu">
 
-  <div class="wrap">
-    <div id="annonceSucces" role="status"></div>
-  </div>
+  <div class="wrap"><div id="annonceSucces" role="status"></div></div>
 
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-bas">
-        <div>
-          <h1 class="headline">Partager sans comparer, <span>grandir ensemble.</span></h1>
-          <p class="sub">SororIT réunit celles qui étudient, travaillent ou se passionnent pour la tech et les sciences. Des retours d'expérience, des opportunités concrètes et des échanges à l'abri des regards.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="/inscription.html">Créer mon compte</a>
-            <a class="btn btn-ghost" href="/connexion.html">Me connecter</a>
-          </div>
-          <p class="rassure">Inscription gratuite, relue par l'équipe. À partir de 15 ans. <a href="/charte.html">Lire la charte</a></p>
-        </div>
-        <figure class="hero-visual">
-          <img class="hero-illustration" src="/assets/img/femmes.webp" width="1400" height="711" fetchpriority="high"
-               alt="Illustration de six femmes d'âges et d'origines différents, souriantes et tournées les unes vers les autres, devant une carte du monde aux tons violets.">
-          <figcaption class="visual-caption">Elles réussissent, partout dans le monde</figcaption>
-        </figure>
+  <section class="hero2">
+    <div class="wrap g">
+      <div>
+        <h1 class="headline"><span class="l"><span>Partager sans comparer,</span></span><span class="l"><span>grandir ensemble.</span></span></h1>
+        <p class="sub">Un coin à toi, pour celles qui étudient, travaillent ou se passionnent pour la tech et les sciences. Des retours d'expérience, des opportunités concrètes et des échanges à l'abri des regards.</p>
+        <p class="rassure">Inscription gratuite, relue par l'équipe. À partir de 15 ans.</p>
       </div>
+      <figure class="cadre-img">
+        <img src="/assets/img/femmes.webp" width="1400" height="711" fetchpriority="high"
+             alt="Illustration de six femmes d'âges et d'origines différents, souriantes et tournées les unes vers les autres, devant une carte du monde aux tons violets.">
+        <figcaption>Elles réussissent, partout dans le monde.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <div class="bandeau"><div class="wrap"><p class="barres">Ni <s>likes</s>, ni <s>abonnés</s>, ni <s>classement</s>.</p></div></div>
+  <section class="barres2" id="barres"><div class="wrap">
+    <p class="gros">Ni <s>likes</s>,<br>ni <s>abonnés</s>,<br>ni <s>classement</s>.</p>
+    <p class="apres">Chaque parcours compte.</p>
+  </div></section>
 
-  <section class="usages" id="communaute">
-    <div class="wrap">
-      <div class="tete">
-        <h2>Ici, chaque parcours compte.</h2>
-        <p>Pas un réseau de plus. Quatre usages utiles, sans comparaison ni pression.</p>
-      </div>
-      <ul class="liste">
-        <li><h3>Publications</h3><p>Questions, retours d'expérience, ressources et petites victoires, rangés par thématique.</p></li>
-        <li><h3>Opportunités</h3><p>Stages, alternances et premiers postes, filtrés par filière, contrat et mode de travail.</p></li>
-        <li><h3>Événements</h3><p>Rencontres, ateliers et conférences proposés par la communauté, avec inscription directe.</p></li>
-        <li><h3>Échanges privés</h3><p>Des conversations en tête-à-tête, seulement lorsque les deux personnes ont accepté.</p></li>
-      </ul>
+  <section class="sec" id="communaute"><div class="wrap">
+    <div class="tete2 rv"><h2>Ce que tu trouveras ici.</h2><p>Pas un réseau de plus. Quatre usages utiles, sans comparaison ni pression.</p></div>
+    <div class="liste rv">
+      <article><h3>Publications</h3><p>Questions, retours d'expérience, ressources et petites victoires, rangés par thématique.</p></article>
+      <article><h3>Opportunités</h3><p>Stages, alternances et premiers postes, filtrés par filière et par contrat.</p></article>
+      <article><h3>Événements</h3><p>Rencontres, ateliers et conférences proposés par la communauté, avec inscription directe.</p></article>
+      <article><h3>Échanges privés</h3><p>Des conversations en tête-à-tête, seulement lorsque les deux personnes ont accepté.</p></article>
     </div>
-  </section>
+  </div></section>
 
-  <section class="regles" id="engagements">
-    <div class="wrap">
-      <div class="tete"><h2>Nos règles, en toute simplicité.</h2><p>Trois règles simples, appliquées à toutes les pages du site.</p></div>
-      <div class="trois">
-        <article><h3>Aucun compteur visible</h3><p>Seule l'organisatrice d'un événement voit le nombre de participantes.</p></article>
-        <article><h3>Une modération humaine</h3><p>Chaque contenu peut être signalé en un clic. L'équipe lit, retire ce qui blesse et suspend si nécessaire.</p></article>
-        <article><h3>Tes données restent à toi</h3><p>Ta pièce d'identité sert seulement à vérifier ton compte, puis elle est supprimée. Tu peux télécharger tes données ou supprimer ton compte à tout moment.</p></article>
-      </div>
+  <section class="sec" id="engagements"><div class="wrap">
+    <div class="tete2 rv"><h2>Nos règles, en toute simplicité.</h2><p>Trois règles, appliquées à toutes les pages du site.</p></div>
+    <div class="regles rv">
+      <article><p class="pas"><s>342 j'aimes</s></p><h3>Aucun compteur visible</h3><p>Seule l'autrice d'une publication voit le nombre de j'aime.</p></article>
+      <article><p class="pas"><s>Algorithme</s></p><h3>Une modération humaine</h3><p>Chaque contenu peut être signalé en un clic. L'équipe lit, retire ce qui blesse et suspend si nécessaire.</p></article>
+      <article><p class="pas"><s>Données revendues</s></p><h3>Tes données restent à toi</h3><p>Ta pièce d'identité sert seulement à vérifier ton compte, puis elle est supprimée.</p></article>
     </div>
-  </section>
+  </div></section>
 
-  <section class="etapes-bloc" id="fonctionnement">
-    <div class="wrap">
-      <div class="tete">
-        <h2>Comment ça marche</h2>
-        <p>L'entrée est volontairement simple, et vérifiée pour que l'espace reste sûr.</p>
-      </div>
-      <ol class="etapes">
-        <li><h3>Créer ton compte</h3><p>Une adresse e-mail et un mot de passe. Deux minutes suffisent.</p></li>
-        <li><h3>Présenter ton parcours</h3><p>Quelques lignes sur toi et tes domaines, puis un lien LinkedIn ou une pièce d'identité.</p></li>
-        <li><h3>Rejoindre la communauté</h3><p>L'équipe relit ton dossier. Une fois validée, tout l'espace t'est ouvert.</p></li>
-      </ol>
-    </div>
-  </section>
+  <section class="sec sec-serre" id="fonctionnement"><div class="wrap">
+    <div class="tete2 rv"><h2>Comment ça marche</h2><p>L'entrée est volontairement simple, et vérifiée pour que l'espace reste sûr.</p></div>
+    <ol class="etapes2 rv">
+      <li><h3>Créer ton compte</h3><p>Une adresse e-mail et un mot de passe. Deux minutes suffisent.</p></li>
+      <li><h3>Présenter ton parcours</h3><p>Quelques lignes sur toi et tes domaines, puis une vérification.</p></li>
+      <li><h3>Rejoindre la communauté</h3><p>L'équipe relit ton dossier. Une fois validée, tout l'espace t'est ouvert.</p></li>
+    </ol>
+  </div></section>
 
-  <section class="fin">
-    <div class="wrap">
-      <h2>La place que tu cherchais existe déjà.</h2>
-      <p>Présente-toi en quelques lignes et rejoins les femmes qui avancent ensemble.</p>
-      <a class="btn btn-primary" href="/inscription.html">Créer mon compte</a>
-    </div>
-  </section>
+  <section class="fin2 rv"><div class="wrap">
+    <h2 class="signature"><s>Se comparer</s><br><span class="apres-fin">Se soutenir.</span></h2>
+    <p>Présente-toi en quelques lignes et rejoins celles qui avancent ensemble.</p>
+    <a class="btn b1" href="/inscription.html">Créer mon compte</a>
+  </div></section>
 
 </main>
 
-<footer class="pied">
-  <div class="wrap pied-dedans">
-    <div>
-      <a class="wordmark" href="/">Soror<span>IT</span></a>
-      <p>Un espace pour les femmes dans la tech et les sciences, sans classement, sans pression, sans jugement.</p>
-    </div>
-    <nav aria-label="Liens de pied de page">
-      <a href="/charte.html">La charte</a>
-      <a href="/confidentialite.html">Mentions légales et confidentialité</a>
-      <a href="/connexion.html">Me connecter</a>
-      <a href="mailto:sororit.contact@gmail.com">Contact</a>
-    </nav>
-  </div>
-</footer>
+<footer class="pied"><div class="wrap">
+  <span><b>SororIT</b> · sans classement, sans pression, sans jugement.</span>
+  <nav aria-label="Liens de pied de page">
+    <a href="/charte.html">La charte</a>
+    <a href="/confidentialite.html">Mentions légales et confidentialité</a>
+    <a href="mailto:sororit.contact@gmail.com">Contact</a>
+  </nav>
+</div></footer>
 
 </body>
 </html>
