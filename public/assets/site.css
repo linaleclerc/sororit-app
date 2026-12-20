@@ -52,6 +52,12 @@ img { max-width: 100%; display: block; }
 .blob-3 { width: 420px; height: 380px; left: 30%; bottom: -160px; --c: var(--b3); --k: .04; animation-delay: -11s; }
 .blob-4 { width: 360px; height: 320px; left: 55%; top: -120px; --c: var(--b1); --k: -.12; animation-delay: -3s; }
 @keyframes derive { to { translate: 40px -30px; rotate: 25deg; } }
+/* Mode sombre : le haut de la page reste violet nuit (#1c0f3a), comme la barre d'état
+   du téléphone et la barre du site ; les halos commencent plus bas, et le rose n'est
+   plus collé en haut (l'iPhone prenait sa couleur pour la barre d'état). */
+:root[data-mode=dark] .blob-1 { top: 16vh; --c: var(--b1); }
+:root[data-mode=dark] .blob-2 { top: 58vh; --c: var(--b2); }
+:root[data-mode=dark] .blob-4 { top: 38vh; }
 .entete, main, .pied { position: relative; z-index: 1; }
 
 /* Mode clair : même fond dégradé que l'application (lilas, bleu ciel, pêche) */
@@ -81,7 +87,7 @@ img { max-width: 100%; display: block; }
 
 /* ===== Barre du haut ===== */
 .entete { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1.5px solid var(--line); }
-:root[data-mode=dark] .entete { background: #1c0f3acc; backdrop-filter: blur(14px); }
+:root[data-mode=dark] .entete { background: var(--bg); }
 .entete .bar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; padding: 10px 0; }
 .nav-v { display: flex; flex: 1; justify-content: center; gap: clamp(14px, 2vw, 28px); font-size: 15px; font-weight: 600; }
 .nav-v a { color: var(--txt); text-decoration: none; white-space: nowrap; }
@@ -231,7 +237,7 @@ a.aide { display: inline-block; color: var(--acc); font-weight: 600; }
 
 /* ===== Charte et mentions légales (sans animation d'arrivée) ===== */
 .charte-haut { position: sticky; top: 0; z-index: 5; border-bottom: 1.5px solid var(--line); background: var(--bg); }
-:root[data-mode=dark] .charte-haut { background: #1c0f3acc; backdrop-filter: blur(14px); }
+:root[data-mode=dark] .charte-haut { background: var(--bg); }
 .charte-haut .wrap { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 64px; }
 .charte-texte { max-width: 760px; margin: 0 auto; padding: 56px 28px 80px; }
 .charte-texte h1 { font-size: clamp(34px, 4.2vw, 52px); letter-spacing: -.04em; }

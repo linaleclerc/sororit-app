@@ -336,6 +336,17 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .onglet-apropos > * { grid-column: 1 / -1; }
 .onglet-apropos > .carte-demi { grid-column: auto; }
 .onglet-apropos > .portrait-section { margin-top: 0; }
+/* À propos : des sections à plat, séparées par un trait fin, au lieu d'une pile de cartes */
+.onglet-apropos.onglet-panneau { gap: 0 28px; }
+.onglet-apropos .espace-carte,
+.onglet-apropos > .portrait-section {
+  padding: 16px 2px; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+  border-bottom: 1px solid var(--trait-doux);
+}
+:root[data-mode=dark] .onglet-apropos .espace-carte { backdrop-filter: none; }
+.onglet-apropos .espace-echange { gap: 0 28px; }
+.onglet-apropos > :last-child { border-bottom: 0; }
+.onglet-apropos .espace-carte-titre, .onglet-apropos .section-title { font-size: .92rem; margin-bottom: 6px; }
 
 @media (max-width: 980px) {
   .espace-grille { grid-template-columns: minmax(0, 1fr); }
@@ -508,4 +519,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .onglets-profil { margin-top: 6px; gap: 0; }
   .onglet { flex: 1 0 auto; padding: 9px 8px; font-size: 13px; text-align: center; }
   .onglet-panneau { gap: 8px; margin-top: 8px; }
+  .onglet-apropos.onglet-panneau, .onglet-apropos .espace-echange { gap: 0; }
+  .onglet-apropos .espace-carte, .onglet-apropos > .portrait-section { padding: 12px 2px; border-radius: 0; }
+  .onglet-apropos .espace-carte-titre, .onglet-apropos .section-title { font-size: 13px; margin-bottom: 4px; }
 }
