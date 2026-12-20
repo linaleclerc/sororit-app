@@ -1,7 +1,7 @@
 import { json, erreur, lireJson, texte, emailValide, normaliserEmail, age, AGE_MINIMUM, maintenant, nouvelId } from '../../../src/lib/outils.js';
 import { hacherMotDePasse } from '../../../src/lib/crypto.js';
 import { limiter, ipDe } from '../../../src/lib/securite.js';
-import { envoyerVerification, estAdmin } from '../../../src/lib/comptes.js';
+import { envoyerVerification, prevenirDejaInscrite, estAdmin } from '../../../src/lib/comptes.js';
 
 export async function onRequestPost({ request, env }) {
   const corps = await lireJson(request);
@@ -24,9 +24,15 @@ export async function onRequestPost({ request, env }) {
     return erreur('Trop d\'inscriptions depuis ce réseau. Réessaie dans une heure.', 429);
   }
 
-  const existante = await env.DB.prepare('SELECT id FROM utilisatrices WHERE email = ?').bind(email).first();
-  // Même réponse que pour une nouvelle inscription, pour ne pas révéler qui a un compte.
-  if (existante) return json({ ok: true });
+  const existante = await env.DB.prepare(
+    'SELECT id, email, prenom, statut, email_verifie, mot_de_passe FROM utilisatrices WHERE email = ?'
+  ).bind(email).first();
+  // Même réponse que pour une nouvelle inscription, pour ne pas révéler qui a un compte,
+  // mais la personne reçoit un e-mail qui lui explique quoi faire (se connecter, corriger son dossier…).
+  if (existante) {
+    await prevenirDejaInscrite(request, env, existante);
+    return json({ ok: true });
+  }
 
   const u = {
     id: nouvelId(), email, prenom,
