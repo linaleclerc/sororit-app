@@ -18,9 +18,10 @@ export async function onRequestPost({ request, env }) {
       titre: 'Mot de passe oublié ?',
       paragraphes: [
         `Bonjour ${prenomEmail(u.prenom)}, tu as demandé à changer ton mot de passe SororIT.`,
-        'Le lien est valable une heure.',
+        'Le lien est valable une heure. Si tu as fait plusieurs demandes, seul le dernier e-mail reçu fonctionne.',
       ],
-      bouton: { texte: 'Choisir un nouveau mot de passe', url: `${origine(request)}/nouveau-mot-de-passe.html#${jeton}` },
+      // Jeton dans ?jeton= (et pas après un #) : le suivi des clics de Brevo peut perdre la partie après #.
+      bouton: { texte: 'Choisir un nouveau mot de passe', url: `${origine(request)}/nouveau-mot-de-passe.html?jeton=${encodeURIComponent(jeton)}` },
       apresBouton: ['Si tu n\'as rien demandé, ignore cet e-mail, ton mot de passe ne changera pas.'],
       signature: false,
     });
