@@ -43,6 +43,17 @@ function filtres(valeurs, conditions, p, colonnesRecherche) {
   return ajouter;
 }
 
+// Filtre « proposé par » : auteur=moi, ou l'id d'une membre (onglets de sa fiche).
+// Rien n'est renvoyé si l'une a bloqué l'autre, comme pour ses publications.
+function filtreAutrice(p, conditions, ajouter) {
+  const auteur = texte(p.get('auteur'), 60);
+  if (!auteur) return;
+  if (auteur === 'moi') { conditions.push('x.auteur_id = ?1'); return; }
+  ajouter('x.auteur_id = ?', auteur);
+  conditions.push(`NOT EXISTS (SELECT 1 FROM blocages b WHERE (b.bloqueuse_id = ?1 AND b.bloquee_id = x.auteur_id)
+                                                        OR (b.bloqueuse_id = x.auteur_id AND b.bloquee_id = ?1))`);
+}
+
 // ---------- Opportunités ----------
 export async function listerOpportunites({ request, env, data }) {
   const refus = exigerMembre(data);
@@ -55,7 +66,7 @@ export async function listerOpportunites({ request, env, data }) {
   const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.organisation', 'x.description', 'x.tags']);
   if (CONTRATS[p.get('contrat')]) ajouter('x.contrat = ?', p.get('contrat'));
   if (MODES[p.get('mode')]) ajouter('x.mode = ?', p.get('mode'));
-  if (p.get('auteur') === 'moi') conditions.push('x.auteur_id = ?1');
+  filtreAutrice(p, conditions, ajouter);
   // Offres expirées masquées (date limite dépassée).
   ajouter("(x.date_limite IS NULL OR x.date_limite >= ?)", maintenant().slice(0, 10));
 
@@ -118,6 +129,7 @@ export async function listerEvenements({ request, env, data }) {
   const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.description', 'x.lieu']);
   if (FORMATS[p.get('format')]) ajouter('x.format = ?', p.get('format'));
   if (THEMES[p.get('theme')]) ajouter('x.theme = ?', p.get('theme'));
+  filtreAutrice(p, conditions, ajouter);
   if (p.get('vue') === 'mes-evenements') {
     conditions.push('EXISTS (SELECT 1 FROM participations pa WHERE pa.evenement_id = x.id AND pa.utilisatrice_id = ?1)');
   } else {

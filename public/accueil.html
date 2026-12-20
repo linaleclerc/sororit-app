@@ -7,7 +7,7 @@
 <title>SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css?v=14">
-<link rel="stylesheet" href="/assets/app-theme.css?v=7">
+<link rel="stylesheet" href="/assets/app-theme.css?v=8">
 <script src="/assets/app-mode.js?v=3"></script>
 <script type="module" src="/assets/pages/app.js"></script>
 </head>
@@ -193,21 +193,57 @@
             <p class="espace-infos"><span class="espace-statut" id="membreStatut" hidden></span><span id="membreMeta" hidden></span></p>
           </div>
           <div class="profile-actions connexion-zone espace-actions" id="membreConnexion" hidden></div>
+          <!-- Aperçu de la bio (deux lignes), « Voir plus » ouvre l'onglet À propos -->
+          <div class="espace-apercu" id="membreApercu" hidden>
+            <p class="espace-apercu-bio" id="membreApercuBio"></p>
+            <a class="lien-voir-plus" id="membreVoirPlus" href="#membres">Voir plus</a>
+          </div>
         </section>
 
-        <div class="espace-grille">
-          <div class="espace-principal">
+        <nav class="onglets-profil" id="membreOnglets" aria-label="Sections du profil">
+          <a class="onglet" data-onglet="publications" href="#membres">Publications</a>
+          <a class="onglet" data-onglet="evenements" href="#membres">Événements</a>
+          <a class="onglet" data-onglet="opportunites" href="#membres">Opportunités</a>
+          <a class="onglet" data-onglet="a-propos" href="#membres">À propos</a>
+        </nav>
+
+        <section class="onglet-panneau" data-panneau="publications" id="membreBlocPublications" hidden>
+          <h2 class="sr-only">Ses publications</h2>
+          <div class="feed-grid" id="membrePublications"></div>
+          <button type="button" class="btn-light more-btn" id="membrePlus" hidden>Voir la suite</button>
+        </section>
+
+        <section class="onglet-panneau" data-panneau="evenements" hidden>
+          <h2 class="sr-only">Ses événements</h2>
+          <div class="events-grid" id="membreEvenements"></div>
+        </section>
+
+        <section class="onglet-panneau" data-panneau="opportunites" hidden>
+          <h2 class="sr-only">Ses opportunités</h2>
+          <div class="jobs-grid" id="membreOffres"></div>
+        </section>
+
+        <section class="onglet-panneau onglet-apropos" data-panneau="a-propos" hidden>
+          <h2 class="sr-only">À propos</h2>
             <section class="espace-carte" id="membreBlocBio" hidden>
-              <h2 class="espace-carte-titre">À propos</h2>
+              <h3 class="espace-carte-titre">Bio</h3>
               <p class="espace-bio" id="membreBio" hidden></p>
             </section>
             <!-- Ce qu'elle cherche / propose -->
             <div id="membreDetails" hidden>
               <div class="espace-echange" id="membreSeekOffer" hidden>
-                <section class="espace-carte espace-cherche" id="membreColCherche" hidden><h2 class="espace-carte-titre">Ce qu'elle cherche</h2><p id="membreCherche"></p></section>
-                <section class="espace-carte espace-propose" id="membreColPropose" hidden><h2 class="espace-carte-titre">Ce qu'elle propose</h2><p id="membrePropose"></p></section>
+                <section class="espace-carte espace-cherche" id="membreColCherche" hidden><h3 class="espace-carte-titre">Ce qu'elle cherche</h3><p id="membreCherche"></p></section>
+                <section class="espace-carte espace-propose" id="membreColPropose" hidden><h3 class="espace-carte-titre">Ce qu'elle propose</h3><p id="membrePropose"></p></section>
               </div>
             </div>
+            <section class="espace-carte carte-demi" id="membreBlocCompetences" hidden>
+              <h3 class="espace-carte-titre">Compétences</h3>
+              <div class="skill-chips" id="membreCompetences"></div>
+            </section>
+            <section class="espace-carte carte-demi espace-domaines">
+              <h3 class="espace-carte-titre">Domaines</h3>
+              <div class="skill-chips" id="membreDomaines" hidden></div>
+            </section>
 
         <section class="portrait-section" id="membreBlocParcours" hidden>
           <h2 class="section-title">Parcours</h2>
@@ -217,17 +253,9 @@
           <button type="button" class="btn-light more-btn" id="membrePlusParcours" hidden>Voir tout le parcours</button>
         </section>
 
-        <section class="portrait-section" id="membreBlocPublications" hidden>
-          <h2 class="section-title">Ses publications</h2>
-          <div class="feed-grid" id="membrePublications"></div>
-          <button type="button" class="btn-light more-btn" id="membrePlus" hidden>Voir la suite</button>
-        </section>
-          </div>
-
-          <aside class="espace-cote" aria-label="Échanger avec elle">
             <section class="espace-carte membre-actions">
               <div id="membreDemande" hidden>
-                <h2 class="espace-carte-titre">Demande d'échange</h2>
+                <h3 class="espace-carte-titre">Demande d'échange</h3>
                 <textarea id="membreMessage" class="reply-textarea" maxlength="1000" placeholder="Présente-toi et explique pourquoi tu veux échanger (100 mots maximum)"></textarea>
                 <div class="input-footer"><span id="membreMots" class="word-counter">0 / 100 mots</span></div>
                 <button type="button" class="btn-primary profile-modal-msg" id="membreEnvoyer">Envoyer la demande</button>
@@ -239,16 +267,7 @@
                 <button type="button" class="lien-action" id="membreSignaler">Signaler ce profil</button>
               </div>
             </section>
-            <section class="espace-carte" id="membreBlocCompetences" hidden>
-              <h2 class="espace-carte-titre">Compétences</h2>
-              <div class="skill-chips" id="membreCompetences"></div>
-            </section>
-            <section class="espace-carte espace-domaines">
-              <h2 class="espace-carte-titre">Domaines</h2>
-              <div class="skill-chips" id="membreDomaines" hidden></div>
-            </section>
-          </aside>
-        </div>
+        </section>
       </div>
     </section>
 
@@ -515,16 +534,53 @@
             <button type="button" class="btn-light" id="btnModifier">Modifier le profil</button>
             <a href="#publier" class="btn-primary">+ Publier</a>
           </div>
+          <div class="espace-apercu" id="profApercu" hidden>
+            <p class="espace-apercu-bio" id="profApercuBio"></p>
+            <a class="lien-voir-plus" href="#mon-espace/a-propos">Voir plus</a>
+          </div>
         </section>
 
         <div class="espace-grille">
           <div class="espace-principal">
-            <section class="espace-carte"><h3 class="espace-carte-titre">À propos</h3><p class="espace-bio" id="profBio"></p></section>
+            <nav class="onglets-profil" id="profOnglets" aria-label="Sections de mon espace">
+              <a class="onglet" data-onglet="publications" href="#mon-espace">Publications</a>
+              <a class="onglet" data-onglet="evenements" href="#mon-espace/evenements">Événements</a>
+              <a class="onglet" data-onglet="opportunites" href="#mon-espace/opportunites">Opportunités</a>
+              <a class="onglet" data-onglet="a-propos" href="#mon-espace/a-propos">À propos</a>
+            </nav>
+
+            <section class="onglet-panneau" data-panneau="publications" hidden>
+              <h2 class="sr-only">Mes publications</h2>
+              <div class="feed-grid" id="listeMesPublications"></div>
+              <button type="button" class="btn-light more-btn" id="plusMesPublications" hidden>Voir la suite</button>
+            </section>
+
+            <section class="onglet-panneau" data-panneau="evenements" hidden>
+              <h2 class="sr-only">Les événements que j'ai proposés</h2>
+              <div class="events-grid" id="mesEvenementsProposes"></div>
+            </section>
+
+            <section class="onglet-panneau" data-panneau="opportunites" hidden>
+              <h2 class="sr-only">Les offres que j'ai partagées</h2>
+              <div class="jobs-grid" id="mesOffresPartagees"></div>
+            </section>
+
+            <section class="onglet-panneau onglet-apropos" data-panneau="a-propos" hidden>
+            <h2 class="sr-only">À propos</h2>
+            <section class="espace-carte"><h3 class="espace-carte-titre">Bio</h3><p class="espace-bio" id="profBio"></p></section>
             <!-- Ce que je cherche / propose -->
             <div class="espace-echange">
               <section class="espace-carte espace-cherche"><h3 class="espace-carte-titre">Ce que je cherche</h3><p id="profCherche"></p></section>
               <section class="espace-carte espace-propose"><h3 class="espace-carte-titre">Ce que je propose</h3><p id="profPropose"></p></section>
             </div>
+            <section class="espace-carte carte-demi">
+              <h3 class="espace-carte-titre">Compétences</h3>
+              <div class="skill-chips" id="profCompetences"></div>
+            </section>
+            <section class="espace-carte carte-demi">
+              <h3 class="espace-carte-titre">Domaines</h3>
+              <div class="skill-chips" id="profDomaines"></div>
+            </section>
 
         <div class="portrait-section" id="blocMonParcours">
           <h2 class="section-title">Mon parcours</h2>
@@ -560,15 +616,10 @@
           </form>
           <button type="button" class="btn-light more-btn" id="plusMonParcours" hidden>Voir tout mon parcours</button>
         </div>
-
-        <section class="portrait-section">
-          <div class="titre-avec-bouton"><h2 class="section-title">Mes publications</h2><a href="#publier" class="lien-action">+ Nouvelle publication</a></div>
-          <div class="feed-grid" id="listeMesPublications"></div>
-          <button type="button" class="btn-light more-btn" id="plusMesPublications" hidden>Voir la suite</button>
-        </section>
+            </section>
           </div>
 
-          <aside class="espace-cote" aria-label="Mes outils et mes compétences">
+          <aside class="espace-cote" aria-label="Mes outils">
             <!-- Outils privés -->
             <section class="espace-carte espace-outils" aria-labelledby="titreOutils">
               <div class="espace-carte-tete"><h3 class="espace-carte-titre" id="titreOutils">Mes outils</h3><span class="outils-note">Toi seule</span></div>
@@ -593,15 +644,6 @@
                 <button type="button" class="espace-outil" id="espaceDeconnexion">Déconnexion</button>
               </div>
             </nav>
-
-            <section class="espace-carte">
-              <h3 class="espace-carte-titre">Compétences</h3>
-              <div class="skill-chips" id="profCompetences"></div>
-            </section>
-            <section class="espace-carte">
-              <h3 class="espace-carte-titre">Domaines</h3>
-              <div class="skill-chips" id="profDomaines"></div>
-            </section>
           </aside>
         </div>
       </div>

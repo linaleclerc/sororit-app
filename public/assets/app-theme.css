@@ -299,10 +299,43 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .espace-profil .connexion-zone { align-items: stretch; text-align: center; }
 .espace-profil .connexion-zone[hidden] { display: none; }
 .espace-domaines:has(> .skill-chips[hidden]) { display: none; }
-.espace-cote .membre-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-.espace-cote .membre-actions .reply-textarea { min-height: 110px; }
-.espace-cote .membre-actions .modal-liens { justify-content: center; }
-.espace-cote .membre-actions .private-hint { margin: 0; }
+.membre-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.membre-actions .reply-textarea { min-height: 110px; }
+.membre-actions .modal-liens { justify-content: center; }
+.membre-actions .private-hint { margin: 0; }
+
+/* Aperçu de la bio sous l'en-tête : deux lignes, puis « Voir plus » (onglet À propos) */
+.espace-apercu { grid-column: 2 / -1; min-width: 0; margin-top: -10px; }
+.espace-apercu-bio {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  max-width: 70ch; color: var(--texte); white-space: pre-line; overflow-wrap: anywhere;
+}
+.lien-voir-plus { display: inline-block; margin-top: 2px; font-size: .88rem; font-weight: 600; color: var(--violet); }
+.lien-voir-plus:hover { text-decoration: underline; }
+
+/* Onglets des fiches : Publications, Événements, Opportunités, À propos */
+.onglets-profil {
+  display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--trait-doux);
+  overflow-x: auto; scrollbar-width: none;
+}
+.onglets-profil::-webkit-scrollbar { display: none; }
+.espace-principal > .onglets-profil { margin-top: 0; }
+.onglet {
+  flex: none; padding: 10px 14px; margin-bottom: -1px; white-space: nowrap;
+  font-weight: 600; font-size: .95rem; color: var(--gris); text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.onglet:hover { color: var(--encre); }
+.onglet.actif { color: var(--encre); border-bottom-color: #7b5cc6; }
+.onglet-panneau { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; min-width: 0; }
+.espace-principal > .onglet-panneau { margin-top: 0; }
+.onglet-vide { text-align: left; }
+.onglet-vide .lien-action { font-weight: 600; }
+/* À propos : une colonne de cartes ; compétences et domaines côte à côte sur grand écran */
+.onglet-apropos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.onglet-apropos > * { grid-column: 1 / -1; }
+.onglet-apropos > .carte-demi { grid-column: auto; }
+.onglet-apropos > .portrait-section { margin-top: 0; }
 
 @media (max-width: 980px) {
   .espace-grille { grid-template-columns: minmax(0, 1fr); }
@@ -314,6 +347,11 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .espace-actions { grid-column: 1 / -1; flex-direction: row; }
   .espace-actions > * { flex: 1; }
   .espace-echange { grid-template-columns: minmax(0, 1fr); }
+  /* Téléphone : nom, aperçu de la bio, puis les boutons (comme sur Instagram) */
+  .espace-apercu { grid-column: 1 / -1; order: 1; margin-top: 0; }
+  .espace-actions { order: 2; }
+  .onglet-apropos { grid-template-columns: minmax(0, 1fr); }
+  .onglet-apropos > .carte-demi { grid-column: 1 / -1; }
 }
 
 /* ---------- Téléphone : comme les applis (LinkedIn, Instagram…) ----------
@@ -465,4 +503,9 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .parcours-entree { padding: 10px 12px; gap: 6px; }
   .private-hint { font-size: 12.5px; }
   .espace-plus { display: block; }
+  .espace-apercu-bio { font-size: 13.5px; }
+  .lien-voir-plus { font-size: 12.5px; }
+  .onglets-profil { margin-top: 6px; gap: 0; }
+  .onglet { flex: 1 0 auto; padding: 9px 8px; font-size: 13px; text-align: center; }
+  .onglet-panneau { gap: 8px; margin-top: 8px; }
 }

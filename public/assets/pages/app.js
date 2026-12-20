@@ -249,14 +249,20 @@ function afficher(nom) {
 async function router() {
   const brut = location.hash.slice(1) || 'accueil';
   const [chemin, requete] = brut.split('?');
-  const [nom, id] = chemin.split('/');
+  const [nom, id, sous] = chemin.split('/');
   const params = new URLSearchParams(requete || '');
   if (nom === 'publication' && id) return ecranPublication(id);
   if (nom === 'echanges') return ecranEchanges(id);
   if (nom === 'membre') {
     if (!id) return (location.hash = 'membres');
     ecranPrecedent = brut; // « ← Retour » d'une publication ouverte depuis ce profil revient ici
-    return ecranMembre(id);
+    // Même fiche, autre onglet : on change seulement de panneau, sans tout recharger.
+    if (membrePage && membrePage.profil.id === id && !$('screen-membre').hidden && !$('membreVue').hidden) return ongletMembre(sous);
+    return ecranMembre(id, sous);
+  }
+  if (nom === 'mon-espace' && !$('screen-mon-espace').hidden && !$('profilVue').hidden) {
+    ecranPrecedent = brut;
+    return ongletMonEspace(id);
   }
   if (!ECRANS.includes(nom)) return (location.hash = 'accueil');
   if (nom !== 'publication') ecranPrecedent = brut;
@@ -265,7 +271,7 @@ async function router() {
   if (nom === 'publications') ecranPublications(params.get('tag'));
   if (nom === 'membres') chargerMembres();
   if (nom === 'publier') ecranPublier();
-  if (nom === 'mon-espace') ecranMonEspace();
+  if (nom === 'mon-espace') ecranMonEspace(id);
   if (nom === 'opportunites') chargerOffres();
   if (nom === 'evenements') chargerEvenements();
 }
@@ -778,7 +784,65 @@ function blocTexte(e, valeur, invitation) {
   e.classList.toggle('bloc-vide', !valeur);
 }
 
-function ecranMonEspace() {
+// ---------- Onglets des fiches (Mon espace et fiche d'une membre) ----------
+// Publications (par défaut), Événements, Opportunités, À propos. L'onglet est gardé
+// dans l'adresse (#membre/<id>/evenements, #mon-espace/a-propos) pour le bouton retour.
+const ONGLETS_FICHE = ['publications', 'evenements', 'opportunites', 'a-propos'];
+const ongletValide = (o) => (ONGLETS_FICHE.includes(o) ? o : 'publications');
+
+function montrerOnglet(racine, onglet) {
+  racine.querySelectorAll('.onglet').forEach((a) => {
+    const actif = a.dataset.onglet === onglet;
+    a.classList.toggle('actif', actif);
+    if (actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  racine.querySelectorAll('.onglet-panneau').forEach((p) => { p.hidden = p.dataset.panneau !== onglet; });
+  // Si on avait défilé plus bas que les onglets, on remonte juste à leur niveau.
+  const nav = racine.querySelector('.onglets-profil');
+  const barre = document.querySelector('.topbar');
+  const haut = barre ? barre.getBoundingClientRect().bottom : 0;
+  const top = nav.getBoundingClientRect().top;
+  if (!nav.hidden && top < haut) window.scrollTo(0, window.scrollY + top - haut - 8);
+}
+
+// Événements ou offres proposés par une membre (auteur = son id, ou « moi »).
+async function listeProposees(zone, type, auteur, vide) {
+  const cle = type === 'evenements' ? 'evenements' : 'opportunites';
+  const carte = type === 'evenements' ? carteEvenement : carteOffre;
+  zone.replaceChildren(el('div', 'loading', 'Chargement…'));
+  try {
+    const r = await api(`/api/${cle}?${new URLSearchParams({ auteur })}`);
+    zone.replaceChildren(...(r[cle].length ? r[cle].map(carte) : vide));
+  } catch (e) {
+    zone.replaceChildren(el('div', 'empty-state', e.message));
+  }
+}
+const phraseVide = (texte, lien, libelle) => {
+  const p = el('p', 'empty-state onglet-vide', texte);
+  if (lien) { const a = el('a', 'lien-action', libelle); a.href = lien; p.append(' ', a); }
+  return [p];
+};
+
+// Aperçu de la bio dans l'en-tête : deux lignes, puis « Voir plus » (onglet À propos).
+function apercuBio(bloc, texte, bio) {
+  texte.textContent = bio || '';
+  bloc.hidden = !bio;
+}
+
+let ongletMonEspaceActif = 'publications';
+function ongletMonEspace(onglet) {
+  onglet = ongletValide(onglet);
+  ongletMonEspaceActif = onglet;
+  montrerOnglet($('profilVue'), onglet);
+  if (onglet === 'evenements') {
+    listeProposees($('mesEvenementsProposes'), 'evenements', 'moi', phraseVide('Aucun événement pour le moment.', '#proposer-evenement', 'Proposer un événement'));
+  }
+  if (onglet === 'opportunites') {
+    listeProposees($('mesOffresPartagees'), 'opportunites', 'moi', phraseVide('Aucune opportunité pour le moment.', '#proposer-offre', 'Partager une offre'));
+  }
+}
+
+function ecranMonEspace(onglet) {
   montrerVueProfil('profilVue');
   const p = monProfil;
   const a = $('profAvatar');
@@ -794,11 +858,13 @@ function ecranMonEspace() {
   blocTexte($('profPropose'), p.propose, 'Partage ce que tu peux apporter aux autres membres. Ajoute-le dans « Modifier le profil ».');
   puces($('profCompetences'), p.competences, 'Aucune compétence ajoutée');
   puces($('profDomaines'), p.domaines, 'Aucun domaine');
+  apercuBio($('profApercu'), $('profApercuBio'), p.bio);
   afficherMesPublications();
   $('formParcours').hidden = true;
   parcoursDeplie = false;
   chargerMonParcours();
   chargerConnexions();
+  ongletMonEspace(onglet);
 }
 
 const { statuts, couleurs } = await api('/api/profil');
@@ -869,7 +935,7 @@ $('formProfil').addEventListener('submit', async (e) => {
     monProfil = r.profil;
     majNavMoi();
     toast('Profil enregistré');
-    ecranMonEspace();
+    ecranMonEspace(ongletMonEspaceActif);
   } catch (err) {
     $('erreurProfil').textContent = err.message;
     $('erreurProfil').hidden = false;
@@ -896,8 +962,7 @@ $('btnActivite').addEventListener('click', async () => {
   $('listeMesEvenements').replaceChildren(...(r.evenements.length ? r.evenements.map(carteEvenement) : [el('p', 'profile-empty', 'Tu ne participes à aucun événement pour le moment.')]));
 });
 
-// Mes publications : seulement les 2 plus récentes, puis « Voir la suite ».
-const APERCU_PUBLICATIONS = 2;
+// Mes publications (onglet Publications) : la première page, puis « Voir la suite ».
 let pageMesPubs = 0;
 let suiteMesPubs = false;
 async function afficherMesPublications() {
@@ -906,9 +971,7 @@ async function afficherMesPublications() {
   $('plusMesPublications').hidden = true;
   const r = await remplirListe(zone, { vue: 'moi' }, { vide: 'Tu n\'as encore rien publié.' });
   suiteMesPubs = r.suite;
-  const cartes = [...zone.querySelectorAll('.pub-post-card')];
-  cartes.forEach((c, i) => { c.hidden = i >= APERCU_PUBLICATIONS; });
-  $('plusMesPublications').hidden = !(cartes.length > APERCU_PUBLICATIONS || suiteMesPubs);
+  $('plusMesPublications').hidden = !suiteMesPubs;
 }
 $('plusMesPublications').addEventListener('click', async () => {
   const zone = $('listeMesPublications');
@@ -1523,7 +1586,7 @@ $('modalBloquer').addEventListener('click', async () => {
   const r = await api(`/api/membres/${profilOuvert.id}/bloquer`, { json: {} });
   toast(r.bloquee ? `${profilOuvert.prenom} est bloquée` : `${profilOuvert.prenom} est débloquée`);
   $('modalProfil').classList.remove('open');
-  if (location.hash === `#membre/${profilOuvert.id}`) ecranMembre(profilOuvert.id);
+  if (membrePage && membrePage.profil.id === profilOuvert.id && !$('screen-membre').hidden) ecranMembre(profilOuvert.id, ongletMembreActif);
 });
 $('modalVoirProfil').addEventListener('click', () => {
   $('modalProfil').classList.remove('open');
@@ -1543,8 +1606,33 @@ function texteSiRempli(id, valeur) {
   $(id).hidden = !valeur;
 }
 
-async function ecranMembre(id) {
-  if (id === MOI.id) { location.hash = 'mon-espace'; return; }
+// Onglet ouvert sur la fiche d'une membre ; les listes déjà chargées ne sont pas redemandées.
+let ongletMembreActif = 'publications';
+let ongletsMembreCharges = new Set();
+
+function ongletMembre(onglet) {
+  const { profil, relation } = membrePage;
+  // Si je l'ai bloquée, seul l'onglet À propos (avec « Débloquer ») a du sens.
+  onglet = relation.bloque ? 'a-propos' : ongletValide(onglet);
+  ongletMembreActif = onglet;
+  montrerOnglet($('membreVue'), onglet);
+  if (ongletsMembreCharges.has(onglet)) return;
+  ongletsMembreCharges.add(onglet);
+  if (onglet === 'publications') chargerPublicationsMembre(profil);
+  if (onglet === 'evenements') listeProposees($('membreEvenements'), 'evenements', profil.id, phraseVide('Aucun événement pour le moment.'));
+  if (onglet === 'opportunites') listeProposees($('membreOffres'), 'opportunites', profil.id, phraseVide('Aucune opportunité pour le moment.'));
+}
+
+async function chargerPublicationsMembre(profil) {
+  pageMembrePubs = 0;
+  $('membrePlus').hidden = true;
+  const res = await remplirListe($('membrePublications'), { auteur: profil.id, vue: 'recent' }, { vide: 'Aucune publication pour le moment.' });
+  suiteMembrePubs = res.suite;
+  $('membrePlus').hidden = !suiteMembrePubs;
+}
+
+async function ecranMembre(id, onglet) {
+  if (id === MOI.id) { location.hash = onglet ? `mon-espace/${onglet}` : 'mon-espace'; return; }
   afficher('membre');
   $('membreVue').hidden = true;
   $('membreErreur').hidden = false;
@@ -1572,7 +1660,13 @@ async function ecranMembre(id) {
   texteSiRempli('membreMeta', bloquee ? '' : [profil.ecole, profil.ville].filter(Boolean).join(' · '));
   texteSiRempli('membreStatut', bloquee ? '' : profil.statutRechercheLabel);
   texteSiRempli('membreBio', bloquee ? '' : profil.bio);
-  $('membreBlocBio').hidden = $('membreBio').hidden; // carte « À propos » seulement si la bio est remplie
+  $('membreBlocBio').hidden = $('membreBio').hidden; // carte « Bio » seulement si elle est remplie
+  apercuBio($('membreApercu'), $('membreApercuBio'), bloquee ? '' : profil.bio);
+  $('membreVoirPlus').href = `#membre/${encodeURIComponent(profil.id)}/a-propos`;
+  $('membreOnglets').querySelectorAll('.onglet').forEach((a) => {
+    a.href = `#membre/${encodeURIComponent(profil.id)}${a.dataset.onglet === 'publications' ? '' : `/${a.dataset.onglet}`}`;
+  });
+  $('membreOnglets').hidden = bloquee;
   $('membreDomaines').replaceChildren(...profil.domaines.map((d) => el('span', 'skill-chip', d)));
   $('membreDomaines').hidden = bloquee || !profil.domaines.length;
 
@@ -1599,19 +1693,12 @@ async function ecranMembre(id) {
   afficherConnexion(profil, relation);
   afficherParcoursMembre(bloquee ? [] : profil.parcoursEntrees || []);
 
-  // Ses publications (aucun compteur affiché)
-  $('membreBlocPublications').hidden = bloquee;
-  $('membrePlus').hidden = true;
-  if (!bloquee) {
-    pageMembrePubs = 0;
-    const zone = $('membrePublications');
-    const res = await remplirListe(zone, { auteur: profil.id, vue: 'recent' }, { vide: `${profil.prenom} n'a encore rien publié.` });
-    suiteMembrePubs = res.suite;
-    // Seulement les 2 plus récentes, puis « Voir la suite »
-    const cartes = [...zone.querySelectorAll('.pub-post-card')];
-    cartes.forEach((c, i) => { c.hidden = i >= APERCU_PUBLICATIONS; });
-    $('membrePlus').hidden = !(cartes.length > APERCU_PUBLICATIONS || suiteMembrePubs);
-  }
+  // Onglets : Publications par défaut, les autres listes sont chargées à la première ouverture.
+  ongletsMembreCharges = new Set();
+  $('membreEvenements').replaceChildren();
+  $('membreOffres').replaceChildren();
+  $('membrePublications').replaceChildren();
+  ongletMembre(onglet);
 }
 let suiteMembrePubs = false;
 
@@ -1922,7 +2009,7 @@ $('membreBloquer').addEventListener('click', async () => {
   if (!relation.jeBloque && !confirm(`Bloquer ${profil.prenom} ? Vous ne pourrez plus vous écrire.`)) return;
   const r = await api(`/api/membres/${profil.id}/bloquer`, { json: {} });
   toast(r.bloquee ? `${profil.prenom} est bloquée` : `${profil.prenom} est débloquée`);
-  ecranMembre(profil.id);
+  ecranMembre(profil.id, ongletMembreActif);
 });
 $('membreSignaler').addEventListener('click', () => ouvrirSignalement('membre', membrePage.profil.id));
 
