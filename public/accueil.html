@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c0f3a">
 <title>SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css?v=14">
-<link rel="stylesheet" href="/assets/app-theme.css?v=5">
-<script src="/assets/app-mode.js?v=2"></script>
+<link rel="stylesheet" href="/assets/app-theme.css?v=7">
+<script src="/assets/app-mode.js?v=3"></script>
 <script type="module" src="/assets/pages/app.js"></script>
 </head>
 <body>
@@ -182,22 +183,24 @@
       <button type="button" class="back-link" id="retourMembre">← Retour</button>
       <div class="empty-state" id="membreErreur" hidden></div>
       <div id="membreVue" class="espace" hidden>
-        <!-- Carte de profil : la personne d'abord -->
-        <section class="espace-profil espace-profil-membre">
+        <!-- En-tête compact : photo, nom, rôle, infos courtes, bouton de connexion -->
+        <section class="espace-profil">
           <span class="lueur lueur-1" aria-hidden="true"></span><span class="lueur lueur-3" aria-hidden="true"></span>
           <div class="profile-avatar espace-avatar" id="membreAvatar"></div>
           <div class="espace-identite">
             <h1 class="espace-nom" id="membrePrenom"></h1>
             <p class="espace-role" id="membreParcours" hidden></p>
-            <p class="espace-meta" id="membreMeta" hidden></p>
-            <span class="badge-status" id="membreStatut" hidden></span>
-            <p class="espace-bio" id="membreBio" hidden></p>
-            <div class="profile-actions connexion-zone" id="membreConnexion" hidden></div>
+            <p class="espace-infos"><span class="espace-statut" id="membreStatut" hidden></span><span id="membreMeta" hidden></span></p>
           </div>
+          <div class="profile-actions connexion-zone espace-actions" id="membreConnexion" hidden></div>
         </section>
 
         <div class="espace-grille">
           <div class="espace-principal">
+            <section class="espace-carte" id="membreBlocBio" hidden>
+              <h2 class="espace-carte-titre">À propos</h2>
+              <p class="espace-bio" id="membreBio" hidden></p>
+            </section>
             <!-- Ce qu'elle cherche / propose -->
             <div id="membreDetails" hidden>
               <div class="espace-echange" id="membreSeekOffer" hidden>
@@ -504,12 +507,9 @@
           <span class="lueur lueur-1" aria-hidden="true"></span><span class="lueur lueur-3" aria-hidden="true"></span>
           <div class="profile-avatar espace-avatar" id="profAvatar"></div>
           <div class="espace-identite">
-            <p class="espace-surtitre">Ton profil, tel que les autres le voient</p>
             <h2 class="espace-nom" id="profPrenom"></h2>
             <p class="espace-role" id="profParcours"></p>
-            <p class="espace-meta" id="profMeta"></p>
-            <span class="badge-status" id="profStatut" hidden></span>
-            <p class="espace-bio" id="profBio"></p>
+            <p class="espace-infos"><span class="espace-statut" id="profStatut" hidden></span><span id="profMeta"></span></p>
           </div>
           <div class="espace-actions">
             <button type="button" class="btn-light" id="btnModifier">Modifier le profil</button>
@@ -519,6 +519,7 @@
 
         <div class="espace-grille">
           <div class="espace-principal">
+            <section class="espace-carte"><h3 class="espace-carte-titre">À propos</h3><p class="espace-bio" id="profBio"></p></section>
             <!-- Ce que je cherche / propose -->
             <div class="espace-echange">
               <section class="espace-carte espace-cherche"><h3 class="espace-carte-titre">Ce que je cherche</h3><p id="profCherche"></p></section>

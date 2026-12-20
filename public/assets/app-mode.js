@@ -7,6 +7,13 @@
   try { if (localStorage.getItem(CLE) === 'light') mode = 'light'; } catch (e) {}
   root.dataset.mode = mode;
 
+  // Couleur de la barre d'état du téléphone, accordée au mode.
+  function barreEtat() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', root.dataset.mode === 'light' ? '#f1e9ff' : '#1c0f3a');
+  }
+  barreEtat();
+
   function majBouton(b) {
     var sombre = root.dataset.mode === 'dark';
     var libelle = sombre ? 'Mode clair' : 'Mode sombre';
@@ -34,6 +41,7 @@
       root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem(CLE, root.dataset.mode); } catch (e) {}
       majBouton(b);
+      barreEtat();
     });
   });
 })();

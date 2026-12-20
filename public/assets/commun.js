@@ -20,7 +20,24 @@ export async function api(chemin, options = {}) {
     e.statut = rep.status;
     throw e;
   }
-  return donnees;
+  return prenomsEnMajuscule(donnees);
+}
+
+// « lina » → « Lina », « marie-anne » → « Marie-Anne ». Seulement à l'affichage :
+// toutes les réponses du serveur passent ici, donc chaque prénom affiché sur le site est corrigé.
+export function majusculePrenom(p) {
+  if (typeof p !== 'string') return p;
+  return p.replace(/(^|[\s'’-])(\p{Ll})/gu, (_, avant, lettre) => avant + lettre.toLocaleUpperCase('fr'));
+}
+function prenomsEnMajuscule(x) {
+  if (Array.isArray(x)) { x.forEach(prenomsEnMajuscule); return x; }
+  if (x && typeof x === 'object') {
+    for (const k of Object.keys(x)) {
+      if (k === 'prenom' || k === 'signalePar') x[k] = majusculePrenom(x[k]);
+      else if (x[k] && typeof x[k] === 'object') prenomsEnMajuscule(x[k]);
+    }
+  }
+  return x;
 }
 
 export async function moi() {

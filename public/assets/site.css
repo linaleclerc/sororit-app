@@ -92,7 +92,15 @@ img { max-width: 100%; display: block; }
 @media (max-width: 1180px) { .entete .mode span { display: none; } .entete .mode { padding: 0 10px; } }
 @media (max-width: 1020px) { .nav-v { display: none; } }
 @media (max-width: 640px) { .act .btn { padding: 0 14px; } }
-@media (max-width: 520px) { .entete .b2 { display: none; } }
+/* Téléphone : « Me connecter » devient un simple lien discret à côté de « Créer mon compte » */
+@media (max-width: 520px) {
+  .entete .bar { gap: 8px; }
+  .entete .act { gap: 2px; }
+  .entete .mode { padding: 0 6px; }
+  .entete .b2 { background: none; box-shadow: none; color: var(--txt); font-weight: 600; font-size: 13.5px; padding: 0 8px; }
+  .entete .b2:hover { box-shadow: none; color: var(--acc); }
+  .entete .b1 { padding: 0 12px; font-size: 13.5px; }
+}
 
 /* ===== Animations d'arrivée (page d'accueil et connexion seulement) ===== */
 @keyframes monte { from { translate: 0 105%; } }

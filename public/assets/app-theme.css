@@ -157,6 +157,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .accueil-bienvenue {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 28px;
   min-height: 0; padding: 30px 32px; margin-bottom: 28px; border-radius: var(--r-lg); color: var(--encre);
+  position: relative; overflow: hidden; isolation: isolate; /* les halos restent dans les coins arrondis, Safari compris */
   background: #ffffffb3; backdrop-filter: blur(14px);
   box-shadow: inset 0 0 0 1.5px var(--bord-carte), var(--ombre-carte);
 }
@@ -287,8 +288,16 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .espace-outils .outils-demandes { margin-top: 12px; padding-top: 12px; }
 .espace-outils .liste-connexions { grid-template-columns: minmax(0, 1fr); }
 
-/* Profil d'une autre membre : même construction, sans boutons à droite de la carte */
-.espace-profil-membre { grid-template-columns: auto minmax(0, 1fr); }
+/* En-tête compact (ma fiche et celle des autres) : une seule ligne d'infos courtes,
+   statut · école · ville, seulement celles qui sont remplies. */
+.espace-infos { margin: 2px 0 0; font-size: .9rem; color: var(--gris); }
+.espace-infos > :not([hidden]):not(:empty) ~ :not([hidden]):not(:empty)::before { content: "·"; margin: 0 .45em; color: var(--gris); font-weight: 400; }
+.espace-infos:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+.espace-statut { color: #2f6b47; font-weight: 600; }
+:root[data-mode=dark] .espace-statut { color: #8fd6a8; }
+.espace-carte .espace-bio { margin-top: 0; }
+.espace-profil .connexion-zone { align-items: stretch; text-align: center; }
+.espace-profil .connexion-zone[hidden] { display: none; }
 .espace-domaines:has(> .skill-chips[hidden]) { display: none; }
 .espace-cote .membre-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 .espace-cote .membre-actions .reply-textarea { min-height: 110px; }
@@ -440,7 +449,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .espace-surtitre { font-size: 11px; margin: 0; }
   .espace-nom { font-size: 18px; }
   .espace-role { font-size: 13.5px; }
-  .espace-meta { font-size: 12.5px; }
+  .espace-meta, .espace-infos { font-size: 12.5px; }
   .espace-bio { font-size: 13.5px; margin-top: 4px; }
   .espace-profil .badge-status { font-size: 11px; }
   .espace-actions { grid-column: 1 / -1; flex-direction: row; gap: 8px; }

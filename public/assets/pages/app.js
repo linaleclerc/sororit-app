@@ -786,10 +786,10 @@ function ecranMonEspace() {
   a.style.background = p.couleur;
   $('profPrenom').textContent = p.prenom;
   $('profParcours').textContent = p.parcours || 'Ajoute ton parcours dans « Modifier le profil »';
-  $('profMeta').textContent = [p.ville, p.ecole].filter(Boolean).join(' · ');
+  $('profMeta').textContent = [p.ecole, p.ville].filter(Boolean).join(' · ');
   $('profStatut').hidden = !p.statutRechercheLabel;
   $('profStatut').textContent = p.statutRechercheLabel;
-  $('profBio').textContent = p.bio;
+  blocTexte($('profBio'), p.bio, 'Présente-toi en quelques mots. Ajoute-le dans « Modifier le profil ». Si c\'est vide, les autres ne verront pas cette carte.');
   blocTexte($('profCherche'), p.cherche, 'Dis ce que tu cherches : un stage, des conseils, une binôme… Ajoute-le dans « Modifier le profil ».');
   blocTexte($('profPropose'), p.propose, 'Partage ce que tu peux apporter aux autres membres. Ajoute-le dans « Modifier le profil ».');
   puces($('profCompetences'), p.competences, 'Aucune compétence ajoutée');
@@ -1572,6 +1572,7 @@ async function ecranMembre(id) {
   texteSiRempli('membreMeta', bloquee ? '' : [profil.ecole, profil.ville].filter(Boolean).join(' · '));
   texteSiRempli('membreStatut', bloquee ? '' : profil.statutRechercheLabel);
   texteSiRempli('membreBio', bloquee ? '' : profil.bio);
+  $('membreBlocBio').hidden = $('membreBio').hidden; // carte « À propos » seulement si la bio est remplie
   $('membreDomaines').replaceChildren(...profil.domaines.map((d) => el('span', 'skill-chip', d)));
   $('membreDomaines').hidden = bloquee || !profil.domaines.length;
 
@@ -1820,7 +1821,7 @@ function afficherConnexion(profil, relation) {
   const maj = (etat) => { relation.connexion = etat; afficherConnexion(profil, relation); majBadgeConnexions(); };
   const etat = relation.connexion || 'aucune';
   if (etat === 'aucune') {
-    zone.replaceChildren(boutonConnexion('Se connecter', 'btn-edit-profile btn-publier', async () => {
+    zone.replaceChildren(boutonConnexion('Ajouter à mes connexions', 'btn-edit-profile btn-publier', async () => {
       const e = await actionConnexion(profil.id);
       toast(e === 'connectees' ? `Vous êtes maintenant connectées` : 'Demande de connexion envoyée');
       maj(e);
@@ -1888,7 +1889,7 @@ async function chargerConnexions() {
   }));
   $('titreMesConnexions').textContent = `Mes connexions (${r.nombre})`;  $('listeMesConnexions').replaceChildren(...(r.connexions.length
     ? r.connexions.map((m) => carteMembre(m, { page: true }))
-    : [el('p', 'profile-empty', 'Tu n\'as pas encore de connexion. Va sur le profil d\'une membre et clique sur « Se connecter ».')]));
+    : [el('p', 'profile-empty', 'Tu n\'as pas encore de connexion. Va sur le profil d\'une membre et clique sur « Ajouter à mes connexions ».')]));
 }
 
 $('membrePlus').addEventListener('click', async () => {
