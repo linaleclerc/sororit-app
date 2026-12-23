@@ -277,6 +277,14 @@ async function router() {
 }
 window.addEventListener('hashchange', router);
 
+// Bouton + (téléphone) : choisir entre publication, événement et opportunité.
+const feuille = $('feuillePartage');
+$('navPlus').addEventListener('click', () => feuille.showModal());
+$('feuillePartageAnnuler').addEventListener('click', () => feuille.close());
+feuille.addEventListener('click', (e) => {
+  if (e.target === feuille || e.target.closest('a')) feuille.close(); // clic sur le fond, ou choix fait
+});
+
 // ---------- Accueil ----------
 async function ecranAccueil() {
   $('homePrenom').textContent = monProfil.prenom;
@@ -313,7 +321,10 @@ async function ecranAccueil() {
   const pubs = garder(pourToi.publications).slice(0, 8);
   const liste = $('listeAccueil');
   if (!pubs.length) {
-    liste.replaceChildren(blocVide(dejaVues.size ? 'Tu as tout vu pour le moment.' : 'Personne n\'a encore publié.', '#publier', 'Partager quelque chose'));
+    // Tout vu : une simple phrase (le bandeau et le + permettent déjà de publier).
+    liste.replaceChildren(dejaVues.size
+      ? el('p', 'empty-state accueil-toutvu', 'Tu as tout vu pour le moment.')
+      : blocVide('Personne n\'a encore publié.', '#publier', 'Publier quelque chose'));
   } else {
     liste.replaceChildren(...pubs.map((p) => cartePublication(p)));
     const lien = el('a', 'voir-tout', 'Voir toutes les publications →');
@@ -345,6 +356,7 @@ function accueilEvenements(r) {
     const boite = el('span', 'cote-date');
     boite.append(el('span', 'cote-date-jour', String(Number(jour))), el('span', 'cote-date-mois', MOIS[Number(mois) - 1]));
     const texte = el('span', 'cote-item-texte');
+    if (ev.themeLabel) texte.append(el('span', 'cote-badge', ev.themeLabel));
     texte.append(el('span', 'cote-item-titre', ev.titre),
       el('span', 'cote-item-meta', [heure ? heure.replace(':', 'h') : null, ev.formatLabel, ev.lieu].filter(Boolean).join(' · ')));
     item.append(boite, texte);
@@ -357,14 +369,14 @@ function accueilOpportunites(r) {
   const zone = $('accueilOpportunites');
   if (!r) return zone.replaceChildren(el('p', 'cote-erreur', 'Impossible de charger les opportunités.'));
   const liste = [...r.opportunites].sort((a, b) => (a.creeLe < b.creeLe ? 1 : -1)).slice(0, 3);
-  if (!liste.length) return zone.replaceChildren(blocVide('Aucune offre pour le moment.', '#proposer-offre', '+ Partager une offre'));
+  if (!liste.length) return zone.replaceChildren(blocVide('Aucune offre pour le moment.', '#proposer-offre', '+ Publier une offre'));
   zone.replaceChildren(...liste.map((o) => {
     const item = el('a', 'cote-item cote-offre');
     item.href = '#opportunites';
     const texte = el('span', 'cote-item-texte');
+    if (o.contratLabel) texte.append(el('span', 'cote-badge', o.contratLabel));
     texte.append(el('span', 'cote-item-titre', o.titre),
-      el('span', 'cote-item-meta', [o.organisation, o.contratLabel, o.ville].filter(Boolean).join(' · ')),
-      el('time', 'cote-item-date', ilYa(o.creeLe)));
+      el('span', 'cote-item-meta', [o.organisation, o.ville, ilYa(o.creeLe)].filter(Boolean).join(' · ')));
     item.append(texte);
     return item;
   }));
@@ -838,7 +850,7 @@ function ongletMonEspace(onglet) {
     listeProposees($('mesEvenementsProposes'), 'evenements', 'moi', phraseVide('Aucun événement pour le moment.', '#proposer-evenement', 'Proposer un événement'));
   }
   if (onglet === 'opportunites') {
-    listeProposees($('mesOffresPartagees'), 'opportunites', 'moi', phraseVide('Aucune opportunité pour le moment.', '#proposer-offre', 'Partager une offre'));
+    listeProposees($('mesOffresPartagees'), 'opportunites', 'moi', phraseVide('Aucune opportunité pour le moment.', '#proposer-offre', 'Publier une offre'));
   }
 }
 
@@ -1130,7 +1142,7 @@ function carteOffre(o) {
   if (o.dateLimite) tags.append(el('span', 'job-tag', `Jusqu'au ${new Date(o.dateLimite).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`));
   details.append(tags);
   const pied = el('div', 'job-foot');
-  const qui = el('span', 'job-by', `Partagée par ${o.auteur.prenom} · ${ilYa(o.creeLe)}`);
+  const qui = el('span', 'job-by', `Publiée par ${o.auteur.prenom} · ${ilYa(o.creeLe)}`);
   qui.addEventListener('click', () => ouvrirProfil(o.auteur.id));
   pied.append(qui);
   if (o.estAutrice || EST_ADMIN) pied.append(lienSupprimer(`/api/opportunites/${o.id}/supprimer`, carte, 'Supprimer cette offre ?'));
@@ -1157,7 +1169,7 @@ async function chargerOffres(ajouter = false) {
   try {
     const r = await api(`/api/opportunites?${new URLSearchParams(params)}`);
     if (!ajouter) zone.replaceChildren();
-    if (!r.opportunites.length && !ajouter) zone.append(el('div', 'empty-state', 'Aucune offre pour le moment. Tu en connais une ? Partage-la avec « + Partager une offre ».'));
+    if (!r.opportunites.length && !ajouter) zone.append(el('div', 'empty-state', 'Aucune offre pour le moment. Tu en connais une ? Publie-la avec « + Publier une offre ».'));
     for (const o of r.opportunites) zone.append(carteOffre(o));
     $('plusOffres').hidden = !r.suite;
   } catch (e) {

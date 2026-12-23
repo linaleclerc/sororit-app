@@ -12,7 +12,7 @@
   color-scheme: light;
   --bg: #fffdfb; --bg2: #f6f2fb; --card: #ffffff; --card2: #ffffffb3; --line: #e4d9f5;
   --ink: #211a2c; --txt: #4a4258; --mute: #6b6178;
-  --acc: #4b2e83; --acc2: #35215e; --on: #ffffff; --lil: #ede5f8;
+  --acc: #4b2e83; --acc2: #35215e; --on: #ffffff; --btn: #7c5cc4; --btn2: #6a4ab3; --lil: #ede5f8;
   --b1: #f3c6dc; --b2: #d9c8f5; --b3: #fbe3d4; --bo: 1; --blur: 0px;
   --shadow: 0 18px 40px -24px #6b4fb355; --nuit: #35215e; --raye: #e0508c;
   --vert: #2f7a52; --vert-f: #e3f4ea; --rouge: #a8322d; --rouge-f: #fbeceb; --rouge-l: #efcfcd;
@@ -21,7 +21,7 @@
   color-scheme: dark;
   --bg: #1c0f3a; --bg2: #231447; --card: #ffffff12; --card2: #ffffff0d; --line: #ffffff22;
   --ink: #f3eeff; --txt: #ddd3f5; --mute: #a898cc;
-  --acc: #b9a6f0; --acc2: #cfc0ff; --on: #1c0f3a; --lil: #3a2766;
+  --acc: #b9a6f0; --acc2: #cfc0ff; --on: #1c0f3a; --btn: #b9a6f0; --btn2: #cfc0ff; --lil: #3a2766;
   --b1: #6d3fd6; --b2: #e78fb3; --b3: #3f6fd6; --bo: .38; --blur: 60px;
   --shadow: 0 24px 50px -30px #000; --nuit: #24164a; --raye: #ff86b8;
   --vert: #8fe0b2; --vert-f: #8fe0b21f; --rouge: #ffb4ab; --rouge-f: #ff6b6b1c; --rouge-l: #ff6b6b55;
@@ -60,22 +60,22 @@ img { max-width: 100%; display: block; }
 :root[data-mode=dark] .blob-4 { top: 38vh; }
 .entete, main, .pied { position: relative; z-index: 1; }
 
-/* Mode clair : même fond dégradé que l'application (lilas, bleu ciel, pêche) */
-:root:not([data-mode=dark]) body { background: linear-gradient(150deg, #efe6ff 0%, #fbf8ff 38%, #fffdfb 55%, #eef3ff 100%) fixed; }
+/* Mode clair : même fond que l'application, dégradé blanc et violet uniquement */
+:root:not([data-mode=dark]) body { background: linear-gradient(180deg, #f1e9ff 0%, #ffffff 45%, #e9defc 100%) fixed; }
 :root:not([data-mode=dark]) .halos { display: block; }
 :root:not([data-mode=dark]) .blob { filter: blur(70px); border-radius: 50%; }
-:root:not([data-mode=dark]) .blob-1 { width: 760px; height: 640px; background: #cdb6f6; opacity: .85; }
-:root:not([data-mode=dark]) .blob-2 { width: 640px; height: 600px; background: #b9cffc; opacity: .8; }
-:root:not([data-mode=dark]) .blob-3 { width: 560px; height: 480px; background: #f8d0b8; opacity: .7; }
-:root:not([data-mode=dark]) .blob-4 { background: #dccbfa; opacity: .55; }
+:root:not([data-mode=dark]) .blob-1 { width: 760px; height: 640px; top: 12vh; background: #ddccfb; opacity: .5; }
+:root:not([data-mode=dark]) .blob-2 { width: 640px; height: 600px; background: #d3bff8; opacity: .5; }
+:root:not([data-mode=dark]) .blob-3 { width: 560px; height: 480px; background: #c9b2f5; opacity: .45; }
+:root:not([data-mode=dark]) .blob-4 { background: #e3d5fc; opacity: .5; }
 :root:not([data-mode=dark]) .entete, :root:not([data-mode=dark]) .charte-haut { background: #ffffffa6; backdrop-filter: blur(14px); }
 
 /* ===== Boutons ===== */
 .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s, transform .15s; }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .6; cursor: wait; transform: none; }
-.b1 { background: var(--acc); color: var(--on); }
-.b1:hover { background: var(--acc2); }
+.b1 { background: var(--btn); color: var(--on); }
+.b1:hover { background: var(--btn2); }
 .b2 { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .b2:hover { box-shadow: inset 0 0 0 1.5px var(--acc); }
 .bsm { min-height: 38px; padding: 0 15px; font-size: 14px; }

@@ -11,11 +11,18 @@
 @font-face { font-family: 'Jakarta'; font-weight: 500; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jakarta'; font-weight: 600; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jakarta'; font-weight: 700; font-display: swap; src: url('fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2'); }
+/* Titres et logo : Fraunces (fichier local, graisse variable) */
+@font-face { font-family: 'Fraunces'; font-weight: 100 900; font-display: swap; src: url('fonts/fraunces-latin-opsz-normal.woff2') format('woff2'); }
 
 /* ---------- Jetons : mode clair ---------- */
 :root {
   color-scheme: light;
   --police: 'Jakarta', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --titres: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --raye: #e0508c;                     /* rose : uniquement le trait des mots barrés */
+  --barre-bas: #dccdf8; --barre-texte: #54456f; --barre-actif: #4b2e83; --barre-bord: #cdb9f2; /* barre du bas : lilas pâle */
+  --plus-fond: var(--bouton); --plus-signe: #ffffff;
+  --bouton: #7c5cc4; --bouton-survol: #6a4ab3; /* boutons pleins : violet moyen, accordé au fond pastel */
   --r-sm: 8px; --r-md: 10px; --r-lg: 12px;
   --rose: var(--violet);               /* points, filets : plus de rose dans l'app */
   --fond-app: transparent;
@@ -29,7 +36,8 @@
 /* ---------- Jetons : mode sombre (par défaut) ---------- */
 :root[data-mode=dark] {
   color-scheme: dark;
-  --encre: #f3eeff; --texte: #ddd3f5; --gris: #a898cc;
+  --encre: #f3eeff; --texte: #ddd3f5; --gris: #bdb0dc; --raye: #ff86b8; --barre-bas: #150a2e; --barre-texte: #bdb0dc; --barre-actif: #ffffff; --barre-bord: #ffffff22; --plus-fond: #b9a6f0; --plus-signe: #1c0f3a;
+  --bouton: #b9a6f0; --bouton-survol: #cfc0ff;
   --violet: #b9a6f0; --profond: #cfc0ff;
   --fond: #ffffff0d; --fond-2: #ffffff17; --blanc: #ffffff08; --surface: #ffffff10;
   --lilas: #3a2766; --trait: #ffffff2e; --trait-doux: #ffffff1a; --bord-carte: #ffffff22;
@@ -41,15 +49,16 @@
 }
 
 /* ---------- Fond : dégradé + halos ---------- */
-body { background: linear-gradient(150deg, #efe6ff 0%, #fbf8ff 38%, #fffdfb 55%, #eef3ff 100%) fixed; }
+body { background: linear-gradient(180deg, #f1e9ff 0%, #ffffff 45%, #e9defc 100%) fixed; }
 :root[data-mode=dark] body { background: #1c0f3a; }
 .halos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .halos span { position: absolute; border-radius: 50%; filter: blur(70px); }
-.halos span:nth-child(1) { width: 760px; height: 640px; left: -160px; top: -200px; background: #cdb6f6; opacity: .85; }
-.halos span:nth-child(2) { width: 640px; height: 600px; right: -220px; top: 35vh; background: #b9cffc; opacity: .8; }
-.halos span:nth-child(3) { width: 560px; height: 480px; left: 40%; bottom: -240px; background: #f8d0b8; opacity: .7; }
-:root[data-mode=dark] .halos span:nth-child(1) { width: 640px; height: 580px; background: #e78fb3; opacity: .2; }
-:root[data-mode=dark] .halos span:nth-child(2) { width: 560px; height: 520px; background: #6d3fd6; opacity: .3; }
+.halos span:nth-child(1) { width: 760px; height: 640px; left: -160px; top: 12vh; background: #ddccfb; opacity: .5; }
+.halos span:nth-child(2) { width: 640px; height: 600px; right: -220px; top: 35vh; background: #d3bff8; opacity: .5; }
+.halos span:nth-child(3) { width: 560px; height: 480px; left: 40%; bottom: -240px; background: #c9b2f5; opacity: .45; }
+/* Haut de page violet nuit uni, comme la barre d'état du téléphone ; halos plus bas, rose en bas à droite */
+:root[data-mode=dark] .halos span:nth-child(1) { width: 640px; height: 580px; top: 16vh; background: #6d3fd6; opacity: .26; }
+:root[data-mode=dark] .halos span:nth-child(2) { width: 560px; height: 520px; top: 58vh; background: #e78fb3; opacity: .16; }
 :root[data-mode=dark] .halos span:nth-child(3) { width: 420px; height: 380px; background: #3f6fd6; opacity: .24; }
 .app-shell { position: relative; z-index: 1; background: none; }
 main.app-main { background: none; }
@@ -57,7 +66,7 @@ main.app-main { background: none; }
 /* ---------- Colonne de gauche ---------- */
 header.site-header { background: #ffffff59; backdrop-filter: blur(14px); border-right: 1.5px solid var(--bord-carte); }
 :root[data-mode=dark] header.site-header { background: transparent; backdrop-filter: none; }
-.brand { font-weight: 700; font-size: 22px; letter-spacing: -.04em; }
+.brand { font-size: 24px; }
 .nav-item { font-weight: 600; }
 .nav-item.active { background: none; color: var(--encre); }
 .nav-item.active svg { color: var(--violet); }
@@ -67,7 +76,7 @@ header.site-header { background: #ffffff59; backdrop-filter: blur(14px); border-
 
 /* ---------- Barre du haut ---------- */
 .topbar { min-height: 60px; padding-top: 10px; padding-bottom: 10px; background: #ffffff99; backdrop-filter: blur(14px); border-bottom: 1.5px solid var(--bord-carte); }
-:root[data-mode=dark] .topbar { background: #1c0f3acc; }
+:root[data-mode=dark] .topbar { background: #1c0f3a; backdrop-filter: none; }
 .topbar-recherche { position: relative; background: var(--surface); border-color: var(--bord-carte); max-width: 480px; }
 .topbar-point { background: var(--violet); box-shadow: none; width: 7px; height: 7px; top: 10px; right: 10px; }
 .topbar-icone { color: var(--texte); }
@@ -123,16 +132,16 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 
 /* Boutons pleins : lilas sur violet nuit en sombre */
 .btn-primary, .btn-publish, .btn-send, .reply-send-btn, .btn-profil, .btn-publier, .btn-bandeau, .btn-register, .btn-ok,
-.btn-parole-action, .btn-edit-profile.btn-publier { background: var(--violet); border-color: var(--violet); color: var(--sur-bouton); }
-:root:not([data-mode=dark]) :is(.btn-primary, .btn-publish, .btn-send, .reply-send-btn, .btn-profil, .btn-publier, .btn-bandeau, .btn-register, .btn-ok, .btn-parole-action) { background: var(--violet); border-color: var(--violet); }
+.btn-parole-action, .btn-edit-profile.btn-publier { background: var(--bouton); border-color: var(--bouton); color: var(--sur-bouton); }
+:root:not([data-mode=dark]) :is(.btn-primary, .btn-publish, .btn-send, .reply-send-btn, .btn-profil, .btn-publier, .btn-bandeau, .btn-register, .btn-ok, .btn-parole-action) { background: var(--bouton); border-color: var(--bouton); }
 .btn-primary:hover, .btn-publish:hover, .btn-send:hover, .reply-send-btn:hover, .btn-profil:hover, .btn-publier:hover,
-.btn-bandeau:hover, .btn-register:hover, .btn-ok:hover { background: var(--profond); border-color: var(--profond); color: var(--sur-bouton); }
-.btn-parole:hover .btn-parole-action { background: var(--profond); }
+.btn-bandeau:hover, .btn-register:hover, .btn-ok:hover, .btn-edit-profile.btn-publier:hover { background: var(--bouton-survol); border-color: var(--bouton-survol); color: var(--sur-bouton); }
+.btn-parole:hover .btn-parole-action { background: var(--bouton-survol); }
 .btn-danger { border-color: var(--rouge); }
 .btn-danger:hover { color: var(--sur-bouton); }
 .btn-register.is-registered, .btn-register.is-registered:hover { background: var(--vert-fond); border-color: transparent; color: var(--vert); }
-.domain-chips input:checked + span, .spectre-item.on, .chip-btn.active { background: var(--violet); border-color: var(--violet); color: var(--sur-bouton); }
-.msg.sent { background: var(--violet); color: var(--sur-bouton); }
+.domain-chips input:checked + span, .spectre-item.on, .chip-btn.active { background: var(--bouton); border-color: var(--bouton); color: var(--sur-bouton); }
+.msg.sent { background: var(--bouton); color: var(--sur-bouton); }
 .toast { background: var(--encre); color: var(--solide); }
 :root[data-mode=dark] .toast { color: #1c0f3a; }
 .pastille.choisie { box-shadow: 0 0 0 2px var(--solide), 0 0 0 4px var(--encre); }
@@ -166,18 +175,40 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .bandeau-texte { flex: 1 1 380px; }
 .lueur { position: absolute; z-index: -1; border-radius: 50%; filter: blur(50px); pointer-events: none; }
 .lueur-1 { width: 340px; height: 260px; right: -60px; top: -120px; background: #c6b0f7; opacity: .7; }
-.lueur-2 { width: 300px; height: 240px; right: 180px; bottom: -170px; background: #f6cfe0; opacity: .6; }
-.lueur-3 { width: 240px; height: 200px; right: -80px; bottom: -140px; background: #bcd2fd; opacity: .7; }
+.lueur-2 { width: 300px; height: 240px; right: 180px; bottom: -170px; background: #e3d5fc; opacity: .6; }
+.lueur-3 { width: 240px; height: 200px; right: -80px; bottom: -140px; background: #d3bff8; opacity: .7; }
 :root[data-mode=dark] .lueur-1 { background: #9b7bff; opacity: .35; }
 :root[data-mode=dark] .lueur-2 { background: #e78fb3; opacity: .22; }
 :root[data-mode=dark] .lueur-3 { background: #5b8cff; opacity: .28; }
 .home-h1 { letter-spacing: -.035em; line-height: 1.1; max-width: none; color: var(--encre); }
 .home-h1 #homePrenom { color: var(--violet); }
-.home-hero-text { margin-top: 12px; color: var(--texte); max-width: 52ch; }
+.home-devise { margin-top: 8px; font-family: var(--titres); font-size: 1.15rem; font-weight: 500; color: var(--texte); }
+.home-devise s { color: var(--gris); text-decoration: line-through 2px var(--raye); }
+
+/* Titres de l'accueil et logo */
+.brand, .topbar-marque, .home-h1, #screen-accueil .feed-title, #screen-accueil .carte-cote-titre, .carte-profil-titre,
+.cote-date-jour, .feuille-partage h2 { font-family: var(--titres); font-weight: 600; letter-spacing: -.015em; }
+.cote-badge { align-self: flex-start; margin-bottom: 2px; padding: 2px 8px; border-radius: 6px; font-size: .72rem; font-weight: 600; color: var(--violet); background: var(--fond-2); }
+:root:not([data-mode=dark]) .cote-badge { background: #ede5f8; }
+.accueil-toutvu { padding: 18px 16px; border-style: solid; border-color: var(--bord-carte); background: var(--surface); }
+
+/* Feuille « Que veux-tu partager ? » (téléphone) */
+.nav-plus { display: none; }
+.feuille-partage {
+  width: 100%; max-width: 560px; margin: auto auto 0; padding: 20px 16px calc(14px + env(safe-area-inset-bottom));
+  border: 0; border-radius: 16px 16px 0 0; background: var(--solide); color: var(--encre);
+}
+.feuille-partage::backdrop { background: rgba(10, 4, 26, .55); }
+.feuille-partage h2 { font-size: 20px; margin-bottom: 14px; }
+.feuille-choix { display: block; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--bord-carte); border-radius: var(--r-lg); color: var(--encre); }
+.feuille-choix:hover { background: var(--fond); color: var(--encre); }
+.feuille-choix b { display: block; font-size: 15px; font-weight: 600; }
+.feuille-choix span { font-size: 13px; color: var(--gris); }
+.feuille-annuler { display: block; width: 100%; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--violet); text-align: center; }
 .accueil-actions { margin-top: 0; flex: none; align-items: center; }
 .accueil-bienvenue .btn-bandeau, .accueil-bienvenue .btn-bandeau-second { border-radius: var(--r-sm); padding: 10px 18px; }
-.accueil-bienvenue .btn-bandeau { background: var(--violet); border-color: var(--violet); color: var(--sur-bouton); }
-.accueil-bienvenue .btn-bandeau:hover { background: var(--profond); border-color: var(--profond); color: var(--sur-bouton); }
+.accueil-bienvenue .btn-bandeau { background: var(--bouton); border-color: var(--bouton); color: var(--sur-bouton); }
+.accueil-bienvenue .btn-bandeau:hover { background: var(--bouton-survol); border-color: var(--bouton-survol); color: var(--sur-bouton); }
 .accueil-bienvenue .btn-bandeau-second { background: none; border-color: transparent; color: var(--encre); }
 .accueil-bienvenue .btn-bandeau-second:hover { background: var(--fond); border-color: transparent; color: var(--encre); }
 
@@ -379,7 +410,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   /* Barre du haut, ligne 1 : SororIT à gauche ; mode, notifications, échanges, avatar à droite.
      Ligne 2 : la recherche sur toute la largeur. */
   .topbar { position: sticky; top: 0; min-height: 0; height: auto; display: flex; flex-wrap: wrap; align-items: center; padding: 6px 12px 8px; gap: 4px 8px; }
-  .topbar-marque { display: block; flex: 1 1 auto; order: 1; font-weight: 700; font-size: 20px; letter-spacing: -.04em; color: var(--encre); }
+  .topbar-marque { display: block; flex: 1 1 auto; order: 1; font-size: 22px; color: var(--encre); }
   .topbar-marque .it { color: var(--violet); }
   .topbar-actions { order: 2; gap: 2px; margin-left: auto; }
   .topbar-recherche { order: 3; flex: 1 0 100%; width: 100%; max-width: none; height: 38px; padding: 0 12px; gap: 8px; border-radius: 10px; }
@@ -391,30 +422,35 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .topbar-moi { margin-left: 4px; }
   .topbar-avatar { width: 30px; height: 30px; font-size: 13px; }
   .notif-panneau { position: fixed; top: 52px; left: 8px; right: 8px; width: auto; }
-  .recherche-panneau { position: fixed; top: 100px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 170px); overflow-y: auto; }
+  .recherche-panneau { position: fixed; top: 100px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 190px); overflow-y: auto; }
 
   /* Barre du bas : 5 onglets avec icône (Échanges et Mon Espace sont en haut) */
   .app-shell { display: block; }
   header.site-header {
-    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; height: auto;
-    display: block; padding: 0 0 env(safe-area-inset-bottom); overflow: visible;
-    background: #fffffff2; backdrop-filter: blur(14px); border: 0; border-top: 1px solid var(--bord-carte);
+    /* flottante : détachée des bords, au-dessus de la barre d'accueil de l'iPhone */
+    position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; z-index: 50; width: auto; height: auto;
+    display: block; padding: 0; overflow: visible;
+    background: var(--barre-bas); backdrop-filter: none; border: 1px solid var(--barre-bord); border-radius: 12px;
+    box-shadow: 0 10px 24px -12px rgba(75, 46, 131, .35);
   }
-  :root[data-mode=dark] header.site-header { background: #1c0f3af2; }
+  :root[data-mode=dark] header.site-header { background: var(--barre-bas); }
   header.site-header .brand, .nav-moi, .nav-bas,
+  .nav-item[data-screen="membres"], /* même recherche que la barre du haut ; lien dans Mon Espace, « Plus » */
   .nav-item[data-screen="echanges"], .nav-item[data-screen="mon-espace"], .nav-item[data-screen="a-propos"] { display: none; }
   .nav-icons { flex-direction: row; justify-content: space-around; gap: 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
   .nav-item {
     flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
-    padding: 6px 0 5px; border-radius: 0; font-size: 10.5px; font-weight: 600; color: var(--gris);
+    padding: 8px 0 7px; border-radius: 0; font-size: 10.5px; font-weight: 600; color: var(--barre-texte);
   }
   .nav-item svg { display: block; width: 22px; height: 22px; }
-  .nav-item:hover { background: none; }
-  .nav-item.active { color: var(--violet); }
-  .nav-item.active::before { display: none; }
+  .nav-item:hover { background: none; color: var(--barre-actif); }
+  .nav-item.active, .nav-item.active svg { color: var(--barre-actif); }
+  .nav-item.active::before { display: block; left: calc(50% - 10px); right: auto; top: auto; bottom: 2px; width: 20px; height: 2px; border-radius: 2px; background: var(--plus-fond); }
+  .nav-plus { display: grid; place-items: center; flex: none; align-self: center; width: 46px; height: 46px; margin: 0 6px; border-radius: 50%; background: var(--plus-fond); color: var(--plus-signe); }
+  .nav-plus svg { width: 22px; height: 22px; stroke-width: 2; stroke-linecap: round; }
   .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; background: var(--violet); color: var(--sur-bouton); border-radius: 8px; }
-  main.app-main { padding-bottom: 58px; }
-  .toast { bottom: 70px; }
+  main.app-main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
   /* Écrans */
   .screen { padding: 12px 10px 24px; }
@@ -436,10 +472,11 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   /* Bandeau d'accueil : compact */
   .accueil-bienvenue { padding: 14px 14px; gap: 12px; margin-bottom: 14px; border-radius: 10px; }
   .home-h1 { font-size: 18px; }
-  .home-h1 br { display: none; }
-  .home-hero-text { display: none; }
-  .accueil-actions { width: 100%; gap: 8px; }
-  .accueil-actions > * { flex: 1 1 auto; }
+  .bandeau-texte { flex-basis: 100%; }
+  .home-devise { margin-top: 3px; font-size: 15px; }
+  .accueil-actions { width: 100%; gap: 4px; }
+  .accueil-actions > * { flex: 0 0 auto; }
+  .accueil-bienvenue .btn-bandeau-second { color: var(--violet); }
   .accueil-bienvenue .btn-bandeau, .accueil-bienvenue .btn-bandeau-second { padding: 7px 10px; font-size: 13px; }
 
   /* Publications : cartes serrées, comme un fil d'appli */
@@ -466,14 +503,20 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .ecran-publication-detail .section-box { padding: 14px; margin-top: 10px; }
 
   /* Colonne de côté de l'accueil */
-  .accueil-cote { gap: 8px; }
+  .accueil-grille { gap: 20px; }
+  .accueil-cote { gap: 20px; }
   .carte-cote { padding: 12px; border-radius: 10px; }
-  .carte-cote-titre { font-size: 14px; }
+  /* Le titre est posé sur le fond ; seule la liste est dans une carte */
+  .carte-cote:has(> .cote-liste) { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none !important; }
+  .cote-liste:has(> .cote-item) { padding: 4px 12px; border: 1px solid var(--bord-carte); border-radius: 12px; background: var(--surface); }
+  #screen-accueil .feed-title, #screen-accueil .carte-cote-titre, .carte-profil-titre { font-size: 17px; }
+  .accueil-toutvu { padding: 14px; text-align: left; font-size: 13.5px; }
   .carte-cote-lien { font-size: 12.5px; }
-  .cote-item { padding: 8px; gap: 10px; }
+  .cote-item { padding: 10px 0; margin: 0; gap: 12px; }
+  .cote-date { align-items: center; align-self: stretch; justify-content: center; padding-right: 12px; width: 52px; border-right: 1px solid var(--trait-doux); border-radius: 0; }
   .cote-item-titre { font-size: 13.5px; }
   .cote-item-meta, .cote-item-date { font-size: 12px; }
-  .cote-date-jour { font-size: 17px; }
+  .cote-date-jour { font-size: 22px; }
   .cote-date-mois { font-size: 11px; }
   .carte-profil-texte { font-size: 13px; margin-bottom: 8px; }
 
@@ -489,7 +532,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   #listeMembres { gap: 8px; }
 
   /* Échanges */
-  .chat-container { height: calc(100vh - 160px); min-height: 360px; border-radius: 10px; }
+  .chat-container { height: calc(100vh - 176px); min-height: 360px; border-radius: 10px; }
   .msg { font-size: 14px; padding: 8px 11px; }
 
   /* Mon Espace et profil d'une membre */
