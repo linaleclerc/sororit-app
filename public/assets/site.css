@@ -10,8 +10,8 @@
 /* ===== Couleurs ===== */
 :root {
   color-scheme: light;
-  --bg: #f4f4f6; --bg2: #ebe9f1; --card: #ffffff; --card2: #ffffffb3; --line: #e2e2e7;
-  --ink: #211a2c; --txt: #4a4258; --mute: #5c5a66;
+  --bg: #e7ddf9; --bg2: #dccff5; --card: #f1eafd; --card2: #ffffffb3; --line: #d3c4f0;
+  --ink: #211a2c; --txt: #4a4258; --mute: #564b6e;
   --acc: #4b2e83; --acc2: #35215e; --on: #3a2170; --btn: #dccdf8; --btn2: #cdb9f2; --lil: #ede5f8;
   --b1: #f3c6dc; --b2: #d9c8f5; --b3: #fbe3d4; --bo: 1; --blur: 0px;
   --shadow: 0 18px 40px -24px #6b4fb355; --nuit: #35215e; --raye: #e0508c;
@@ -63,7 +63,7 @@ img { max-width: 100%; display: block; }
 /* Mode clair, présentation, connexion et inscription : dégradé violet et blanc.
    Boutons violet profond, car le lilas de l'application se perdrait sur ce fond. */
 :root.degrade:not([data-mode=dark]) {
-  --haut: #d6c3fa; --bg: #f7f3fe; --bg2: #ece3fc; --line: #d5c6f1; --txt: #40375a; --mute: #4f4768;
+  --haut: #d6c3fa; --card: #ffffff; --bg: #f7f3fe; --bg2: #ece3fc; --line: #d5c6f1; --txt: #40375a; --mute: #4f4768;
   --btn: #4b2e83; --btn2: #35215e; --on: #ffffff;
 }
 /* Calque fixe plutôt que « background-attachment: fixed », que l'iPhone ignore */

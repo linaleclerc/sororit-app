@@ -20,19 +20,19 @@
   --police: 'Jakarta', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --titres: 'Fraunces', Georgia, 'Times New Roman', serif;
   --raye: #e0508c;                     /* rose : uniquement le trait des mots barrés */
-  --barre-bas: #ffffff; --barre-texte: #5c5a66; --barre-actif: #3a2170; --barre-bord: #e2e2e7; /* barre du bas : blanche */
-  --plus-fond: var(--bouton); --plus-signe: var(--sur-bouton);
-  --bouton: #dccdf8; --bouton-survol: #cdb9f2; --bouton-bord: #cdb9f2; /* boutons pleins : lilas pâle, texte violet foncé */
+  --barre-bas: #d3c0f7; --barre-texte: #4a3b6b; --barre-actif: #2a1752; --barre-bord: #bda5ee; /* barre du bas : lilas */
+  --plus-fond: #4b2e83; --plus-signe: #ffffff;
+  --bouton: #c4adf3; --bouton-survol: #b59aee; --bouton-bord: #b297ea; /* boutons pleins : lilas soutenu, texte violet foncé */
   --r-sm: 8px; --r-md: 10px; --r-lg: 12px;
   --rose: var(--violet);               /* points, filets : plus de rose dans l'app */
-  --page: #f4f4f6;                     /* fond uni du mode clair, comme la barre d'état du téléphone */
-  --gris: #5c5a66;
+  --page: #e7ddf9; --surface: #f1eafd; --blanc: #f1eafd; --fond: #e6dbf9; --fond-2: #e0d3f7;                     /* fond uni du mode clair, comme la barre d'état du téléphone */
+  --gris: #51466a;
   --fond-app: transparent;
-  --bord-carte: #e2e2e7;
+  --bord-carte: #cfbef0; --trait: #c3aeea; --trait-doux: #d9cbf3;
   --ombre-carte: 0 1px 3px rgba(33, 26, 44, .05);
   --ombre-carte-survol: 0 2px 8px rgba(33, 26, 44, .09);
-  --solide: #ffffff;                   /* menus, fenêtres : jamais transparents */
-  --sur-bouton: #3a2170;               /* texte posé sur un bouton plein */
+  --solide: #f1eafd;                   /* menus, fenêtres : jamais transparents */
+  --sur-bouton: #2a1752;               /* texte posé sur un bouton plein */
   --sur-violet: #ffffff;               /* texte posé sur --violet ou --rouge */
 }
 
@@ -170,7 +170,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 28px;
   min-height: 0; padding: 30px 32px; margin-bottom: 28px; border-radius: var(--r-lg); color: var(--encre);
   position: relative; overflow: hidden; isolation: isolate;
-  background: #ffffff; border: 1px solid var(--bord-carte); box-shadow: var(--ombre-carte);
+  background: var(--surface); border: 1px solid var(--bord-carte); box-shadow: var(--ombre-carte);
 }
 :root[data-mode=dark] .accueil-bienvenue { background: #ffffff0d; }
 /* Couleur douce du bandeau et des en-têtes de profil. Un dégradé dans un calque aux mêmes coins arrondis :
@@ -193,7 +193,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
 .brand, .topbar-marque, .home-h1, #screen-accueil .feed-title, #screen-accueil .carte-cote-titre, .carte-profil-titre,
 .cote-date-jour, .feuille-partage h2 { font-family: var(--titres); font-weight: 600; letter-spacing: -.015em; }
 .cote-badge { align-self: flex-start; margin-bottom: 2px; padding: 2px 8px; border-radius: 6px; font-size: .72rem; font-weight: 600; color: var(--violet); background: var(--fond-2); }
-:root:not([data-mode=dark]) .cote-badge { background: #ede5f8; }
+:root:not([data-mode=dark]) .cote-badge { background: var(--fond-2); }
 .accueil-toutvu { padding: 18px 16px; border-style: solid; border-color: var(--bord-carte); background: var(--surface); }
 
 /* Feuille « Que veux-tu partager ? » (téléphone) */
@@ -294,7 +294,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   position: relative; overflow: hidden; isolation: isolate;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; align-items: center;
   padding: 28px 30px; border-radius: var(--r-lg);
-  background: #ffffff; border: 1px solid var(--bord-carte); box-shadow: var(--ombre-carte);
+  background: var(--surface); border: 1px solid var(--bord-carte); box-shadow: var(--ombre-carte);
 }
 :root[data-mode=dark] .espace-profil { background: #ffffff0d; }
 .espace-avatar { width: 92px; height: 92px; font-size: 2.2rem; box-shadow: 0 0 0 4px color-mix(in srgb, var(--violet) 25%, transparent); }

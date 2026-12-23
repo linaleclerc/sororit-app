@@ -10,7 +10,7 @@
   // Couleur de la barre d'état du téléphone, accordée au mode.
   function barreEtat() {
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', root.dataset.mode === 'light' ? '#f4f4f6' : '#1d1730');
+    if (m) m.setAttribute('content', root.dataset.mode === 'light' ? '#e7ddf9' : '#1d1730');
   }
   barreEtat();
 
