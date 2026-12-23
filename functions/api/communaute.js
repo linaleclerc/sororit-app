@@ -4,6 +4,7 @@ import { json, erreur, lireJson, texte, maintenant, nouvelId, DOMAINES } from '.
 import { limiter } from '../../src/lib/securite.js';
 import {
   CATEGORIES, MOTIFS_SIGNALEMENT, exigerMembre, nettoyerTags, SELECT_PUBLICATION, vuePublication, couleurPour,
+  SOUTIENS_VISIBLES, totauxSoutiens,
 } from '../../src/lib/communaute.js';
 import { CONTRATS, MODES, FORMATS, THEMES } from './agenda.js';
 
@@ -72,8 +73,10 @@ export async function listerPublications({ request, env, data }) {
   const sql = `${SELECT_PUBLICATION}${conditions.length ? ' AND ' + conditions.join(' AND ') : ''}
     ORDER BY ${ordre} LIMIT ${limite + 1} OFFSET ${page * limite}`;
   const { results } = await env.DB.prepare(sql).bind(...valeurs).all();
+  const lignes = results.slice(0, limite);
+  const totaux = await totauxSoutiens(env, lignes, moi);
   return json({
-    publications: results.slice(0, limite).map((r) => vuePublication(r, moi)),
+    publications: lignes.map((r) => vuePublication(r, moi, totaux)),
     suite: results.length > limite,
   });
 }
@@ -120,7 +123,7 @@ export async function lirePublication({ params, env, data }) {
      ORDER BY c.cree_le ASC LIMIT 200`
   ).bind(params.id, moi.id, voitTout).all();
   return json({
-    publication: vuePublication(r, moi),
+    publication: vuePublication(r, moi, await totauxSoutiens(env, [r], moi)),
     commentaires: results.map((c) => ({
       id: c.id,
       auteur: { id: c.auteur_id, prenom: c.prenom, couleur: c.couleur || couleurPour(c.auteur_id) },
@@ -195,6 +198,24 @@ export async function soutenir({ params, env, data }) {
   if (refus) return refus;
   if (!(await publicationVisible(env, params.id))) return erreur('Publication introuvable.', 404);
   return json({ soutenue: await basculer(env, 'soutiens', params.id, data.utilisatrice.id) });
+}
+
+// Qui a liké : réservé à l'autrice de la publication (même l'admin n'y a pas accès).
+export async function listerSoutiens({ params, env, data }) {
+  const refus = exigerMembre(data);
+  if (refus) return refus;
+  const moi = data.utilisatrice;
+  const pub = await publicationVisible(env, params.id);
+  if (!pub) return erreur('Publication introuvable.', 404);
+  if (pub.auteur_id !== moi.id) return erreur('Seule l\'autrice de la publication peut voir cette liste.', 403);
+  const { results } = await env.DB.prepare(
+    `SELECT us.id, us.prenom, pr.couleur
+     FROM soutiens s JOIN publications p ON p.id = s.publication_id JOIN utilisatrices us ON us.id = s.utilisatrice_id
+     LEFT JOIN profils pr ON pr.utilisatrice_id = us.id
+     WHERE s.publication_id = ?1 AND ${SOUTIENS_VISIBLES}
+     ORDER BY s.cree_le DESC LIMIT 500`
+  ).bind(params.id).all();
+  return json({ personnes: results.map((r) => ({ id: r.id, prenom: r.prenom, couleur: r.couleur || couleurPour(r.id) })) });
 }
 
 export async function enregistrer({ params, env, data }) {

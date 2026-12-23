@@ -31,12 +31,12 @@ function auteurDe(r) {
 }
 
 // Ajoute un filtre texte sur plusieurs colonnes avec des paramètres numérotés.
-function filtres(valeurs, conditions, p, colonnesRecherche) {
+function filtres(valeurs, conditions, p, colonnesRecherche, colonneLieu) {
   const ajouter = (sql, v) => { valeurs.push(v); conditions.push(sql.replaceAll('?', `?${valeurs.length}`)); };
   const q = texte(p.get('q'), 80).toLowerCase();
   if (q) ajouter(`(${colonnesRecherche.map((c) => `LOWER(${c}) LIKE ?`).join(' OR ')})`, `%${q}%`);
   const lieu = texte(p.get('lieu'), 80).toLowerCase();
-  if (lieu) ajouter('(LOWER(x.ville) LIKE ? OR LOWER(x.pays) LIKE ?)', `%${lieu}%`);
+  if (lieu) ajouter(`(LOWER(${colonneLieu}) LIKE ? OR LOWER(x.pays) LIKE ?)`, `%${lieu}%`);
   const domaine = p.get('domaine');
   if (domaine === 'mes-domaines') conditions.push('x.domaine IN (SELECT domaine FROM domaines_utilisatrice WHERE utilisatrice_id = ?1)');
   else if (DOMAINES.includes(domaine)) ajouter('x.domaine = ?', domaine);
@@ -63,7 +63,7 @@ export async function listerOpportunites({ request, env, data }) {
   const page = Math.max(0, Math.min(50, parseInt(p.get('page') || '0', 10) || 0));
   const valeurs = [moi.id];
   const conditions = ['x.masquee = 0'];
-  const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.organisation', 'x.description', 'x.tags']);
+  const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.organisation', 'x.description', 'x.tags'], 'x.ville');
   if (CONTRATS[p.get('contrat')]) ajouter('x.contrat = ?', p.get('contrat'));
   if (MODES[p.get('mode')]) ajouter('x.mode = ?', p.get('mode'));
   filtreAutrice(p, conditions, ajouter);
@@ -126,7 +126,7 @@ export async function listerEvenements({ request, env, data }) {
   const page = Math.max(0, Math.min(50, parseInt(p.get('page') || '0', 10) || 0));
   const valeurs = [moi.id];
   const conditions = ['x.masquee = 0'];
-  const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.description', 'x.lieu']);
+  const ajouter = filtres(valeurs, conditions, p, ['x.titre', 'x.description', 'x.lieu'], 'x.lieu');
   if (FORMATS[p.get('format')]) ajouter('x.format = ?', p.get('format'));
   if (THEMES[p.get('theme')]) ajouter('x.theme = ?', p.get('theme'));
   filtreAutrice(p, conditions, ajouter);

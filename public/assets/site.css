@@ -10,9 +10,9 @@
 /* ===== Couleurs ===== */
 :root {
   color-scheme: light;
-  --bg: #fffdfb; --bg2: #f6f2fb; --card: #ffffff; --card2: #ffffffb3; --line: #e4d9f5;
-  --ink: #211a2c; --txt: #4a4258; --mute: #6b6178;
-  --acc: #4b2e83; --acc2: #35215e; --on: #ffffff; --btn: #7c5cc4; --btn2: #6a4ab3; --lil: #ede5f8;
+  --bg: #f4f4f6; --bg2: #ebe9f1; --card: #ffffff; --card2: #ffffffb3; --line: #e2e2e7;
+  --ink: #211a2c; --txt: #4a4258; --mute: #5c5a66;
+  --acc: #4b2e83; --acc2: #35215e; --on: #3a2170; --btn: #dccdf8; --btn2: #cdb9f2; --lil: #ede5f8;
   --b1: #f3c6dc; --b2: #d9c8f5; --b3: #fbe3d4; --bo: 1; --blur: 0px;
   --shadow: 0 18px 40px -24px #6b4fb355; --nuit: #35215e; --raye: #e0508c;
   --vert: #2f7a52; --vert-f: #e3f4ea; --rouge: #a8322d; --rouge-f: #fbeceb; --rouge-l: #efcfcd;
@@ -60,15 +60,21 @@ img { max-width: 100%; display: block; }
 :root[data-mode=dark] .blob-4 { top: 38vh; }
 .entete, main, .pied { position: relative; z-index: 1; }
 
-/* Mode clair : même fond que l'application, dégradé blanc et violet uniquement */
-:root:not([data-mode=dark]) body { background: linear-gradient(180deg, #f1e9ff 0%, #ffffff 45%, #e9defc 100%) fixed; }
-:root:not([data-mode=dark]) .halos { display: block; }
-:root:not([data-mode=dark]) .blob { filter: blur(70px); border-radius: 50%; }
-:root:not([data-mode=dark]) .blob-1 { width: 760px; height: 640px; top: 12vh; background: #ddccfb; opacity: .5; }
-:root:not([data-mode=dark]) .blob-2 { width: 640px; height: 600px; background: #d3bff8; opacity: .5; }
-:root:not([data-mode=dark]) .blob-3 { width: 560px; height: 480px; background: #c9b2f5; opacity: .45; }
-:root:not([data-mode=dark]) .blob-4 { background: #e3d5fc; opacity: .5; }
-:root:not([data-mode=dark]) .entete, :root:not([data-mode=dark]) .charte-haut { background: #ffffffa6; backdrop-filter: blur(14px); }
+/* Mode clair, présentation, connexion et inscription : dégradé violet et blanc.
+   Boutons violet profond, car le lilas de l'application se perdrait sur ce fond. */
+:root.degrade:not([data-mode=dark]) {
+  --haut: #d6c3fa; --bg: #f7f3fe; --bg2: #ece3fc; --line: #d5c6f1; --txt: #40375a; --mute: #4f4768;
+  --btn: #4b2e83; --btn2: #35215e; --on: #ffffff;
+}
+/* Calque fixe plutôt que « background-attachment: fixed », que l'iPhone ignore */
+:root.degrade:not([data-mode=dark]) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #d6c3fa 0%, #f3ecff 38%, #ffffff 58%, #c6adf6 100%);
+}
+:root.degrade:not([data-mode=dark]) .entete { background: var(--haut); border-bottom-color: #c3abef; }
+:root.degrade:not([data-mode=dark]) .fin2 { --btn: #dccdf8; --btn2: #ffffff; --on: #3a2170; --mute: #a898cc; }
+/* Mode clair, charte et confidentialité : fond uni, comme l'application */
+:root:not([data-mode=dark]) .charte-haut { background: var(--bg); }
 
 /* ===== Boutons ===== */
 .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s, transform .15s; }

@@ -5,7 +5,7 @@ import { relation } from './echanges.js';
 import { etatConnexion } from './connexions.js';
 import { listerEntrees } from './parcours.js';
 import { limiter } from '../../src/lib/securite.js';
-import { STATUTS_RECHERCHE, exigerMembre, couleurPour, CATEGORIES, COULEURS } from '../../src/lib/communaute.js';
+import { STATUTS_RECHERCHE, exigerMembre, couleurPour, CATEGORIES, COULEURS, SOUTIENS_VISIBLES } from '../../src/lib/communaute.js';
 
 async function chargerProfil(env, id) {
   const u = await env.DB.prepare(
@@ -143,7 +143,7 @@ export async function monActivite({ env, data }) {
   const moi = data.utilisatrice;
   const { results } = await env.DB.prepare(
     `SELECT p.id, p.titre, p.categorie, p.cree_le,
-            (SELECT COUNT(*) FROM soutiens s WHERE s.publication_id = p.id) AS soutiens,
+            (SELECT COUNT(*) FROM soutiens s JOIN utilisatrices us ON us.id = s.utilisatrice_id WHERE s.publication_id = p.id AND ${SOUTIENS_VISIBLES}) AS soutiens,
             (SELECT COUNT(*) FROM commentaires c WHERE c.publication_id = p.id AND c.masque = 0) AS commentaires
      FROM publications p WHERE p.auteur_id = ? AND p.masquee = 0 ORDER BY p.cree_le DESC LIMIT 100`
   ).bind(moi.id).all();

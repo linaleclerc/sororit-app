@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c0f3a">
+<meta name="theme-color" content="#1d1730">
 <title>SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css?v=14">
-<link rel="stylesheet" href="/assets/app-theme.css?v=14">
-<script src="/assets/app-mode.js?v=3"></script>
-<script type="module" src="/assets/pages/app.js?v=3"></script>
+<link rel="stylesheet" href="/assets/app-theme.css?v=15">
+<script src="/assets/app-mode.js?v=4"></script>
+<script type="module" src="/assets/pages/app.js?v=4"></script>
 </head>
 <body>
 <div class="halos" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -110,14 +110,9 @@
     <!-- Accueil -->
     <section class="screen" id="screen-accueil" hidden>
       <header class="accueil-bienvenue bandeau">
-        <span class="lueur lueur-1" aria-hidden="true"></span><span class="lueur lueur-2" aria-hidden="true"></span><span class="lueur lueur-3" aria-hidden="true"></span>
         <div class="bandeau-texte">
           <h1 class="home-h1">Bienvenue sur SororIT, <span id="homePrenom"></span>.</h1>
           <p class="home-devise"><s>Se comparer.</s> Se soutenir.</p>
-        </div>
-        <div class="button-group accueil-actions">
-          <a href="#publier" class="btn-bandeau">Publier quelque chose</a>
-          <a href="#publications" class="btn-bandeau-second">Tout lire</a>
         </div>
       </header>
       <div class="accueil-grille">
@@ -192,7 +187,6 @@
       <div id="membreVue" class="espace" hidden>
         <!-- En-tête compact : photo, nom, rôle, infos courtes, bouton de connexion -->
         <section class="espace-profil">
-          <span class="lueur lueur-1" aria-hidden="true"></span><span class="lueur lueur-3" aria-hidden="true"></span>
           <div class="profile-avatar espace-avatar" id="membreAvatar"></div>
           <div class="espace-identite">
             <h1 class="espace-nom" id="membrePrenom"></h1>
@@ -301,8 +295,13 @@
 
       <!-- Barre de lecture : recherche + spectre des thématiques (le menu déroulant reste la source du filtre) -->
       <div class="barre-lecture" id="barreFiltres">
-        <input type="search" id="pubSearch" class="filter-input" placeholder="Rechercher dans les publications..." autocomplete="off">
-        <select id="pubCategory" class="filter-select select-themes" aria-hidden="true" tabindex="-1"><option value="">Toutes les thématiques</option></select>
+        <div class="recherche-filtres">
+          <input type="search" id="pubSearch" class="filter-input" placeholder="Titre, mot-clé…" autocomplete="off" aria-label="Rechercher dans les publications">
+          <button type="button" class="btn-filtres" id="pubFiltresBouton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtres</span></button>
+        </div>
+        <div class="filtres-champs" id="pubFiltres">
+          <label class="filtre-champ"><span>Thématique</span><select id="pubCategory" class="filter-select select-themes" aria-hidden="true" tabindex="-1"><option value="">Toutes les thématiques</option></select></label>
+        </div>
         <div class="spectre" id="spectreThemes" role="group" aria-label="Thématiques"></div>
       </div>
       <p class="form-hint filtre-tag" id="filtreTag" hidden></p>
@@ -389,14 +388,18 @@
         </div>
         <a href="#proposer-offre" class="btn-primary">+ Publier une offre</a>
       </div>
-      <div class="filters-bar">
-        <input type="search" id="jobRecherche" class="filter-input" placeholder="Rechercher un poste, une entreprise..." autocomplete="off">
-        <input type="text" id="jobLieu" class="filter-input" placeholder="Ville ou pays" autocomplete="off">
-      </div>
-      <div class="filters-bar">
-        <select id="jobDomaine" class="filter-select"><option value="">Toutes les filières</option><option value="mes-domaines">Mes domaines</option></select>
-        <select id="jobContrat" class="filter-select"><option value="">Tous les contrats</option></select>
-        <select id="jobMode" class="filter-select"><option value="">Tous les modes</option></select>
+      <!-- Ordinateur : tous les filtres à la suite. Téléphone : la recherche, et les filtres dans #feuilleFiltres -->
+      <div class="barre-filtres">
+        <div class="recherche-filtres">
+          <input type="search" id="jobRecherche" class="filter-input" placeholder="Poste, entreprise…" autocomplete="off" aria-label="Rechercher une offre">
+          <button type="button" class="btn-filtres" id="jobFiltresBouton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtres</span></button>
+        </div>
+        <div class="filtres-champs" id="jobFiltres">
+          <label class="filtre-champ filtre-lieu"><span>Ville ou pays</span><input type="text" id="jobLieu" class="filter-input" placeholder="Ville ou pays" autocomplete="off"></label>
+          <label class="filtre-champ"><span>Filière</span><select id="jobDomaine" class="filter-select"><option value="">Toutes les filières</option><option value="mes-domaines">Mes domaines</option></select></label>
+          <label class="filtre-champ"><span>Contrat</span><select id="jobContrat" class="filter-select"><option value="">Tous les contrats</option></select></label>
+          <label class="filtre-champ"><span>Mode de travail</span><select id="jobMode" class="filter-select"><option value="">Tous les modes</option></select></label>
+        </div>
       </div>
       <div class="jobs-grid" id="listeOffres"></div>
       <button type="button" class="btn-light more-btn" id="plusOffres" hidden>Voir plus</button>
@@ -441,14 +444,17 @@
         <button type="button" class="saved-tab active" data-vue-ev="a-venir">À venir</button>
         <button type="button" class="saved-tab" data-vue-ev="mes-evenements">Je participe</button>
       </div>
-      <div class="filters-bar">
-        <input type="search" id="evRecherche" class="filter-input" placeholder="Rechercher un événement..." autocomplete="off">
-        <input type="text" id="evLieu" class="filter-input" placeholder="Ville ou pays" autocomplete="off">
-      </div>
-      <div class="filters-bar">
-        <select id="evDomaine" class="filter-select"><option value="">Toutes les filières</option><option value="mes-domaines">Mes domaines</option></select>
-        <select id="evFormat" class="filter-select"><option value="">Tous les formats</option></select>
-        <select id="evTheme" class="filter-select"><option value="">Toutes les thématiques</option></select>
+      <div class="barre-filtres">
+        <div class="recherche-filtres">
+          <input type="search" id="evRecherche" class="filter-input" placeholder="Atelier, conférence…" autocomplete="off" aria-label="Rechercher un événement">
+          <button type="button" class="btn-filtres" id="evFiltresBouton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtres</span></button>
+        </div>
+        <div class="filtres-champs" id="evFiltres">
+          <label class="filtre-champ filtre-lieu"><span>Ville ou pays</span><input type="text" id="evLieu" class="filter-input" placeholder="Ville ou pays" autocomplete="off"></label>
+          <label class="filtre-champ"><span>Filière</span><select id="evDomaine" class="filter-select"><option value="">Toutes les filières</option><option value="mes-domaines">Mes domaines</option></select></label>
+          <label class="filtre-champ"><span>Format</span><select id="evFormat" class="filter-select"><option value="">Tous les formats</option></select></label>
+          <label class="filtre-champ"><span>Thématique</span><select id="evTheme" class="filter-select"><option value="">Toutes les thématiques</option></select></label>
+        </div>
       </div>
       <div class="events-grid" id="listeEvenements"></div>
       <button type="button" class="btn-light more-btn" id="plusEvenements" hidden>Voir plus</button>
@@ -530,7 +536,6 @@
 
         <!-- Carte de profil : ce que les autres voient -->
         <section class="espace-profil" aria-label="Mon profil, tel que les autres le voient">
-          <span class="lueur lueur-1" aria-hidden="true"></span><span class="lueur lueur-3" aria-hidden="true"></span>
           <div class="profile-avatar espace-avatar" id="profAvatar"></div>
           <div class="espace-identite">
             <h2 class="espace-nom" id="profPrenom"></h2>
@@ -808,6 +813,26 @@
   <a href="#proposer-evenement" class="feuille-choix"><b>Un événement</b><span>Un atelier, une conférence, une rencontre</span></a>
   <a href="#proposer-offre" class="feuille-choix"><b>Une opportunité</b><span>Un stage, une alternance, un emploi, une bourse</span></a>
   <button type="button" class="feuille-annuler" id="feuillePartageAnnuler">Annuler</button>
+</dialog>
+
+<!-- Filtres sur téléphone : les champs de la page y sont déplacés à l'ouverture, puis remis en place -->
+<dialog class="feuille-partage feuille-filtres" id="feuilleFiltres" aria-labelledby="feuilleFiltresTitre">
+  <form id="formFiltres">
+    <div class="feuille-tete">
+      <h2 id="feuilleFiltresTitre">Filtres</h2>
+      <button type="button" class="lien-action" id="filtresEffacer">Tout effacer</button>
+    </div>
+    <div id="feuilleFiltresZone"></div>
+    <button type="submit" class="btn-primary" id="filtresAppliquer">Appliquer</button>
+    <button type="button" class="feuille-annuler" id="filtresAnnuler">Annuler</button>
+  </form>
+</dialog>
+
+<!-- Prénoms de celles qui ont aimé une publication : ouvert seulement par son autrice -->
+<dialog class="feuille-partage" id="feuilleAimees" aria-labelledby="feuilleAimeesTitre">
+  <h2 id="feuilleAimeesTitre">Elles ont aimé ta publication</h2>
+  <div class="aimees-liste" id="aimeesListe"></div>
+  <button type="button" class="feuille-annuler" id="feuilleAimeesFermer">Fermer</button>
 </dialog>
 
 <div class="toast" id="appToast"></div>

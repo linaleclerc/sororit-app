@@ -53,7 +53,7 @@ const ROUTES = [
   ['/api/publications/:id', { onRequestGet: communaute.lirePublication }],
   ['/api/publications/:id/supprimer', { onRequestPost: communaute.supprimerPublication }],
   ['/api/publications/:id/commentaires', { onRequestPost: communaute.commenter }],
-  ['/api/publications/:id/soutien', { onRequestPost: communaute.soutenir }],
+  ['/api/publications/:id/soutien', { onRequestGet: communaute.listerSoutiens, onRequestPost: communaute.soutenir }],
   ['/api/publications/:id/enregistrer', { onRequestPost: communaute.enregistrer }],
   ['/api/commentaires/:id/supprimer', { onRequestPost: communaute.supprimerCommentaire }],
   ['/api/tendances', { onRequestGet: communaute.tendances }],

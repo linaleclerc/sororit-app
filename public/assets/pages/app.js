@@ -153,13 +153,25 @@ function cartePublication(p, { detail = false } = {}) {
   const repondre = boutonAction('pub-reply-btn', 'repondre', 'Répondre');
   repondre.addEventListener('click', (e) => { e.stopPropagation(); location.hash = `publication/${p.id}`; });
   const soutien = boutonAction('pub-support-btn', 'soutien', 'Soutenir');
-  soutien.classList.toggle('active', p.soutenue);
+  const majCoeur = () => {
+    soutien.classList.toggle('active', p.soutenue);
+    soutien.setAttribute('aria-pressed', String(!!p.soutenue));
+  };
+  majCoeur();
   soutien.addEventListener('click', async (e) => {
     e.stopPropagation();
-    const r = await api(`/api/publications/${p.id}/soutien`, { json: {} });
-    p.soutenue = r.soutenue;
-    soutien.classList.toggle('active', r.soutenue);
-    toast(r.soutenue ? 'Soutien envoyé, seule l\'autrice le voit' : 'Soutien retiré');
+    if (soutien.disabled) return;
+    soutien.disabled = true; // un double appui ne doit pas envoyer deux bascules
+    try {
+      const r = await api(`/api/publications/${p.id}/soutien`, { json: {} });
+      p.soutenue = r.soutenue;
+      majCoeur();
+      toast(r.soutenue ? 'Soutien envoyé, seule l\'autrice le voit' : 'Soutien retiré');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      soutien.disabled = false;
+    }
   });
   const garder = boutonAction('save-btn', 'enregistrer', 'Enregistrer');
   garder.classList.toggle('active', p.enregistree);
@@ -214,9 +226,37 @@ function cartePublication(p, { detail = false } = {}) {
   pied.append(plus);
   corps.append(pied);
 
+  // Sous sa propre publication seulement : l'API n'envoie « soutiens » qu'à l'autrice.
+  if (p.estAutrice && p.soutiens > 0) {
+    const aimee = el('button', 'pub-aimee', `Aimée par ${p.soutiens} personne${p.soutiens > 1 ? 's' : ''}`);
+    aimee.type = 'button';
+    aimee.title = 'Visible par toi seule';
+    aimee.addEventListener('click', (e) => { e.stopPropagation(); ouvrirAimees(p.id); });
+    corps.append(aimee);
+  }
+
   if (!detail) carte.addEventListener('click', () => { location.hash = `publication/${p.id}`; });
   return carte;
 }
+
+// Prénoms de celles qui ont aimé ma publication.
+async function ouvrirAimees(id) {
+  try {
+    const { personnes } = await api(`/api/publications/${id}/soutien`);
+    $('aimeesListe').replaceChildren(...(personnes.length ? personnes.map((x) => {
+      const b = el('button', 'aimees-personne');
+      b.type = 'button';
+      b.append(avatar('pub-author-avatar', x), el('span', null, x.prenom));
+      b.addEventListener('click', () => { $('feuilleAimees').close(); ouvrirProfil(x.id); });
+      return b;
+    }) : [el('p', 'profile-empty', 'Personne pour le moment.')]));
+    $('feuilleAimees').showModal();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+$('feuilleAimeesFermer').addEventListener('click', () => $('feuilleAimees').close());
+$('feuilleAimees').addEventListener('click', (e) => { if (e.target === $('feuilleAimees')) $('feuilleAimees').close(); });
 
 async function remplirListe(conteneur, params, { vide = 'Aucune publication pour le moment.', ajouter = false } = {}) {
   if (!ajouter) conteneur.replaceChildren(el('div', 'loading', 'Chargement…'));
@@ -284,6 +324,59 @@ $('feuillePartageAnnuler').addEventListener('click', () => feuille.close());
 feuille.addEventListener('click', (e) => {
   if (e.target === feuille || e.target.closest('a')) feuille.close(); // clic sur le fond, ou choix fait
 });
+
+// ---------- Filtres (Publications, Opportunités, Événements) ----------
+// Ordinateur : les champs restent dans la page et filtrent tout de suite.
+// Téléphone : le bouton « Filtres » les déplace dans une feuille ; rien n'est chargé avant « Appliquer ».
+const FILTRES = {
+  pub: { champs: ['pubCategory'], charger: () => { majSpectre(); chargerPublications(); } },
+  job: { champs: ['jobLieu', 'jobDomaine', 'jobContrat', 'jobMode'], charger: () => chargerOffres() },
+  ev: { champs: ['evLieu', 'evDomaine', 'evFormat', 'evTheme'], charger: () => chargerEvenements() },
+};
+const feuilleFiltres = $('feuilleFiltres');
+const filtresActifs = (page) => FILTRES[page].champs.some((id) => $(id).value.trim());
+const filtresEnAttente = () => feuilleFiltres.open; // les champs sont dans la feuille : attendre « Appliquer »
+let filtresOuverts = null; // { page, bloc, repere, avant }
+
+function majBoutonFiltres(page) {
+  const b = $(`${page}FiltresBouton`);
+  const actif = filtresActifs(page);
+  b.classList.toggle('actif', actif);
+  b.querySelector('span').textContent = actif ? 'Filtres actifs' : 'Filtres';
+}
+function ouvrirFiltres(page) {
+  const bloc = $(`${page}Filtres`);
+  const repere = document.createComment('filtres');
+  bloc.replaceWith(repere);
+  $('feuilleFiltresZone').append(bloc);
+  $('pubCategory').removeAttribute('aria-hidden');
+  $('pubCategory').removeAttribute('tabindex');
+  filtresOuverts = { page, bloc, repere, avant: FILTRES[page].champs.map((id) => $(id).value) };
+  $('filtresEffacer').hidden = !filtresActifs(page);
+  feuilleFiltres.showModal();
+}
+for (const page of Object.keys(FILTRES)) $(`${page}FiltresBouton`).addEventListener('click', () => ouvrirFiltres(page));
+// Fermeture (Annuler, fond, Échap ou Appliquer) : les champs reviennent dans la page.
+feuilleFiltres.addEventListener('close', () => {
+  const { page, bloc, repere, avant } = filtresOuverts;
+  filtresOuverts = null;
+  const appliquer = feuilleFiltres.returnValue === 'appliquer';
+  feuilleFiltres.returnValue = '';
+  repere.replaceWith(bloc);
+  $('pubCategory').setAttribute('aria-hidden', 'true');
+  $('pubCategory').tabIndex = -1;
+  if (appliquer) FILTRES[page].charger();
+  else FILTRES[page].champs.forEach((id, i) => { $(id).value = avant[i]; });
+});
+$('formFiltres').addEventListener('submit', (e) => { e.preventDefault(); feuilleFiltres.close('appliquer'); });
+$('filtresAnnuler').addEventListener('click', () => feuilleFiltres.close());
+$('filtresEffacer').addEventListener('click', () => {
+  for (const id of FILTRES[filtresOuverts.page].champs) $(id).value = '';
+  feuilleFiltres.close('appliquer');
+});
+feuilleFiltres.addEventListener('click', (e) => { if (e.target === feuilleFiltres) feuilleFiltres.close(); });
+// Passage en grand écran (rotation, fenêtre agrandie) : les filtres sont de nouveau dans la page.
+matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches && feuilleFiltres.open) feuilleFiltres.close(); });
 
 // ---------- Accueil ----------
 async function ecranAccueil() {
@@ -431,6 +524,7 @@ let pagePubs = 0;
 let tagPubs = null;
 
 async function chargerPublications(ajouter = false) {
+  majBoutonFiltres('pub');
   pagePubs = ajouter ? pagePubs + 1 : 0;
   const params = { vue: vuePubs, page: pagePubs };
   if ($('pubSearch').value.trim()) params.q = $('pubSearch').value.trim();
@@ -464,7 +558,7 @@ function majSpectre() {
   });
 }
 remplirSpectre();
-$('pubCategory').addEventListener('change', majSpectre);
+$('pubCategory').addEventListener('change', () => { if (!filtresEnAttente()) majSpectre(); });
 
 document.addEventListener('click', (e) => {
   document.querySelectorAll('details.post-plus[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
@@ -638,7 +732,7 @@ $('rechercheGlobale').addEventListener('submit', (e) => {
   else location.hash = 'publications';
 });
 $('pubSearch').addEventListener('input', () => { clearTimeout(minuteurRecherche); minuteurRecherche = setTimeout(() => chargerPublications(), 350); });
-$('pubCategory').addEventListener('change', () => chargerPublications());
+$('pubCategory').addEventListener('change', () => { if (!filtresEnAttente()) chargerPublications(); });
 $('plusPublications').addEventListener('click', () => chargerPublications(true));
 
 // ---------- Détail d'une publication ----------
@@ -1160,6 +1254,7 @@ function carteOffre(o) {
 }
 
 async function chargerOffres(ajouter = false) {
+  majBoutonFiltres('job');
   pageOffres = ajouter ? pageOffres + 1 : 0;
   const params = { page: pageOffres };
   const champs = { q: 'jobRecherche', lieu: 'jobLieu', domaine: 'jobDomaine', contrat: 'jobContrat', mode: 'jobMode' };
@@ -1169,7 +1264,8 @@ async function chargerOffres(ajouter = false) {
   try {
     const r = await api(`/api/opportunites?${new URLSearchParams(params)}`);
     if (!ajouter) zone.replaceChildren();
-    if (!r.opportunites.length && !ajouter) zone.append(el('div', 'empty-state', 'Aucune offre pour le moment. Tu en connais une ? Publie-la avec « + Publier une offre ».'));
+    if (!r.opportunites.length && !ajouter) zone.append(el('div', 'empty-state', filtresActifs('job') || params.q
+      ? 'Aucune offre ne correspond à ta recherche.' : 'Aucune offre pour le moment. Tu en connais une ? Tu peux la publier.'));
     for (const o of r.opportunites) zone.append(carteOffre(o));
     $('plusOffres').hidden = !r.suite;
   } catch (e) {
@@ -1177,8 +1273,8 @@ async function chargerOffres(ajouter = false) {
   }
 }
 let minuteurOffres;
-['jobRecherche', 'jobLieu'].forEach((id) => $(id).addEventListener('input', () => { clearTimeout(minuteurOffres); minuteurOffres = setTimeout(() => chargerOffres(), 350); }));
-['jobDomaine', 'jobContrat', 'jobMode'].forEach((id) => $(id).addEventListener('change', () => chargerOffres()));
+['jobRecherche', 'jobLieu'].forEach((id) => $(id).addEventListener('input', () => { if (filtresEnAttente()) return; clearTimeout(minuteurOffres); minuteurOffres = setTimeout(() => chargerOffres(), 350); }));
+['jobDomaine', 'jobContrat', 'jobMode'].forEach((id) => $(id).addEventListener('change', () => { if (!filtresEnAttente()) chargerOffres(); }));
 $('plusOffres').addEventListener('click', () => chargerOffres(true));
 
 $('formOffre').addEventListener('submit', async (e) => {
@@ -1248,6 +1344,7 @@ function carteEvenement(ev) {
 }
 
 async function chargerEvenements(ajouter = false) {
+  majBoutonFiltres('ev');
   pageEvenements = ajouter ? pageEvenements + 1 : 0;
   const params = { page: pageEvenements };
   if (vueEvenements === 'mes-evenements') params.vue = 'mes-evenements';
@@ -1259,7 +1356,7 @@ async function chargerEvenements(ajouter = false) {
     const r = await api(`/api/evenements?${new URLSearchParams(params)}`);
     if (!ajouter) zone.replaceChildren();
     if (!r.evenements.length && !ajouter) {
-      zone.append(el('div', 'empty-state', vueEvenements === 'mes-evenements'
+      zone.append(el('div', 'empty-state', filtresActifs('ev') || params.q ? 'Aucun événement ne correspond à ta recherche.' : vueEvenements === 'mes-evenements'
         ? 'Tu ne participes à aucun événement pour le moment.'
         : 'Aucun événement à venir. Tu organises quelque chose ? Propose-le avec « + Proposer un événement ».'));
     }
@@ -1270,8 +1367,8 @@ async function chargerEvenements(ajouter = false) {
   }
 }
 let minuteurEv;
-['evRecherche', 'evLieu'].forEach((id) => $(id).addEventListener('input', () => { clearTimeout(minuteurEv); minuteurEv = setTimeout(() => chargerEvenements(), 350); }));
-['evDomaine', 'evFormat', 'evTheme'].forEach((id) => $(id).addEventListener('change', () => chargerEvenements()));
+['evRecherche', 'evLieu'].forEach((id) => $(id).addEventListener('input', () => { if (filtresEnAttente()) return; clearTimeout(minuteurEv); minuteurEv = setTimeout(() => chargerEvenements(), 350); }));
+['evDomaine', 'evFormat', 'evTheme'].forEach((id) => $(id).addEventListener('change', () => { if (!filtresEnAttente()) chargerEvenements(); }));
 $('plusEvenements').addEventListener('click', () => chargerEvenements(true));
 document.querySelectorAll('[data-vue-ev]').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('[data-vue-ev]').forEach((x) => x.classList.toggle('active', x === b));
@@ -1370,6 +1467,11 @@ function decrireNotification(n) {
     case 'echange_recu': return { phrase: `${p} souhaite échanger avec toi`, lien: `#echanges/${encodeURIComponent(n.cible)}` };
     case 'echange_accepte': return { phrase: `${p} a accepté ta demande d'échange`, lien: `#echanges/${encodeURIComponent(n.cible)}` };
     case 'reponse': return { phrase: `${p} a répondu à ta publication « ${courtTitre(n.titre)} »`, lien: `#publication/${encodeURIComponent(n.cible)}` };
+    case 'aime': {
+      const autres = (n.nombre || 1) - 1;
+      const qui = autres ? `${p} et ${autres} autre${autres > 1 ? 's' : ''} personne${autres > 1 ? 's' : ''} ont aimé` : `${p} a aimé`;
+      return { phrase: `${qui} ta publication « ${courtTitre(n.titre)} »`, lien: `#publication/${encodeURIComponent(n.cible)}` };
+    }
     default: return null;
   }
 }
