@@ -10,6 +10,7 @@ if (!etat.connectee || etat.utilisatrice.role !== 'admin') {
 }
 // Prénom en bas de la barre latérale.
 $('navMoiAvatar').textContent = (etat.utilisatrice.prenom || '?').charAt(0).toUpperCase();
+$('topbarAvatar').textContent = $('navMoiAvatar').textContent;
 $('navMoiPrenom').textContent = etat.utilisatrice.prenom || '';
 $('navMoiParcours').textContent = 'Administratrice';
 $('navMoi').hidden = false;

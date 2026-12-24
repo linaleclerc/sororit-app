@@ -1,18 +1,25 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="dark" class="degrade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffdfb">
+<meta name="theme-color" content="#1d1730">
 <meta name="referrer" content="no-referrer">
 <title>Nouveau mot de passe | SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<script src="/assets/site.js?v=4"></script>
 <script type="module" src="/assets/pages/nouveau-mot-de-passe.js?v=2"></script>
 </head>
 <body>
+
+<div class="halos" aria-hidden="true">
+  <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+</div>
+
 <main class="page-centre">
-  <a class="marque" href="/">Soror<span>IT</span></a>
+  <button class="mode" type="button"></button>
+  <a class="wm" href="/">Soror<span>IT</span></a>
   <div class="carte">
     <h1>Nouveau mot de passe</h1>
     <p class="sous-titre">Tu seras déconnectée de tous tes appareils.</p>
@@ -24,7 +31,7 @@
         <input id="motDePasse" name="motDePasse" type="password" autocomplete="new-password" minlength="10" required>
         <span class="aide">10 caractères minimum.</span>
       </div>
-      <button class="btn btn-plein" type="submit">Enregistrer</button>
+      <button class="btn b1 plein" type="submit">Enregistrer</button>
     </form>
   </div>
 </main>

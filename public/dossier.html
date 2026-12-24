@@ -1,23 +1,30 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="dark" class="degrade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffdfb">
+<meta name="theme-color" content="#1d1730">
 <title>Mon inscription | SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<script src="/assets/site.js?v=4"></script>
 <script type="module" src="/assets/pages/dossier.js"></script>
 </head>
 <body>
+
+<div class="halos" aria-hidden="true">
+  <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+</div>
+
 <main class="page-centre">
-  <a class="marque" href="/">Soror<span>IT</span></a>
+  <button class="mode" type="button"></button>
+  <a class="wm" href="/">Soror<span>IT</span></a>
 
   <!-- Dossier envoyé, en attente -->
   <div class="carte" id="attente" hidden>
     <h1>Ton dossier est envoyé</h1>
     <p class="sous-titre">L'équipe va le lire et te répondre par e-mail. Cela prend en général quelques jours.</p>
-    <button class="btn btn-contour" data-deconnexion type="button">Me déconnecter</button>
+    <button class="btn b2 plein" data-deconnexion type="button">Me déconnecter</button>
   </div>
 
   <!-- Formulaire de dossier -->
@@ -72,7 +79,7 @@
         <div class="zone-masquage" id="zone-masquage" hidden>
           <canvas id="toile"></canvas>
           <div class="actions">
-            <button class="btn btn-contour btn-petit" type="button" id="annuler-masque">Annuler le dernier rectangle</button>
+            <button class="btn b2 bsm" type="button" id="annuler-masque">Annuler le dernier rectangle</button>
             <span class="aide">Glisse ton doigt ou ta souris sur une zone pour la noircir.</span>
           </div>
         </div>
@@ -83,7 +90,7 @@
         <span>J'ai lu et j'accepte la <a href="/charte.html" target="_blank">charte</a> et la <a href="/confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
       </label>
 
-      <button class="btn btn-plein" type="submit">Envoyer mon dossier</button>
+      <button class="btn b1 plein" type="submit">Envoyer mon dossier</button>
     </form>
   </div>
   <p class="pied-carte"><button class="lien-nav" data-deconnexion type="button">Me déconnecter</button></p>

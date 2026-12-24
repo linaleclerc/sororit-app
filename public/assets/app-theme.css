@@ -92,6 +92,8 @@ header.site-header { background: #ffffff59; backdrop-filter: blur(14px); border-
 :root[data-mode=dark] .mode-bouton .ico-soleil { display: block; }
 :root[data-mode=dark] .mode-bouton .ico-lune { display: none; }
 
+.topbar-actions { margin-left: auto; }
+
 /* Recherche globale : résultats sous la barre */
 .recherche-panneau {
   position: absolute; top: calc(100% + 8px); left: 0; z-index: 45;
@@ -119,6 +121,8 @@ header.site-header { background: #ffffff59; backdrop-filter: blur(14px); border-
 .toast { transition: opacity .2s ease; transform: translate(-50%, 0); }
 
 .page-title, .frontispice { border-bottom: 0; padding-bottom: 0; }
+#screen-admin { max-width: 900px; }
+#screen-admin .badge-mineure { background: var(--rouge-fond); border-color: transparent; color: var(--rouge); }
 /* Listes à une colonne : largeur de lecture, avec de l'air de chaque côté */
 #screen-publications, #screen-publication, #screen-opportunites, #screen-evenements { max-width: 840px; padding-top: 40px; }
 :is(#screen-publications, #screen-publication, #screen-opportunites, #screen-evenements) :is(.feed-grid, .jobs-grid, .events-grid) { gap: 20px; }

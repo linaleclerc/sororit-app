@@ -1,17 +1,24 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="dark" class="degrade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffdfb">
+<meta name="theme-color" content="#1d1730">
 <title>Confirme ton adresse | SororIT</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<script src="/assets/site.js?v=4"></script>
 <script type="module" src="/assets/pages/verifier-email.js"></script>
 </head>
 <body>
+
+<div class="halos" aria-hidden="true">
+  <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+</div>
+
 <main class="page-centre">
-  <a class="marque" href="/">Soror<span>IT</span></a>
+  <button class="mode" type="button"></button>
+  <a class="wm" href="/">Soror<span>IT</span></a>
   <div class="carte">
     <h1 id="titre">Regarde tes e-mails</h1>
     <p class="sous-titre" id="texte">Nous t'avons envoyé un lien pour confirmer ton adresse. Pense à regarder dans tes spams.</p>
@@ -21,7 +28,7 @@
         <label for="email">Pas reçu ? Renvoyer le lien à</label>
         <input id="email" name="email" type="email" autocomplete="email" required>
       </div>
-      <button class="btn btn-contour" type="submit">Renvoyer le lien</button>
+      <button class="btn b2 plein" type="submit">Renvoyer le lien</button>
     </form>
   </div>
   <p class="pied-carte"><a href="/connexion.html">Retour à la connexion</a></p>
