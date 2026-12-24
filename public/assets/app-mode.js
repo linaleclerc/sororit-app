@@ -18,15 +18,16 @@
   }
   barreEtat();
 
-  // Safari récent prend la couleur de la barre collée en haut, et la garde en mémoire.
-  // On la décolle le temps de deux images pour qu'il relise la nouvelle couleur.
-  function relireBarreHaut() {
-    var t = document.querySelector('.topbar');
-    if (!t) return;
-    t.classList.add('topbar-decollee');
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { t.classList.remove('topbar-decollee'); });
-    });
+  // Sur téléphone, Safari garde l'ancienne couleur tout en haut jusqu'au prochain chargement.
+  // On recharge donc la page, sauf si un texte est en cours d'écriture (il serait perdu).
+  function rechargerSiTelephone() {
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+    var champs = document.querySelectorAll('input, textarea, select');
+    for (var i = 0; i < champs.length; i++) {
+      var c = champs[i];
+      if (c.type === 'file' ? c.files.length : /^(INPUT|TEXTAREA)$/.test(c.tagName) && !/^(checkbox|radio|hidden)$/.test(c.type) && c.value !== c.defaultValue) return;
+    }
+    location.reload();
   }
 
   function majBouton(b) {
@@ -57,7 +58,7 @@
       try { localStorage.setItem(CLE, root.dataset.mode); } catch (e) {}
       majBouton(b);
       barreEtat();
-      relireBarreHaut();
+      rechargerSiTelephone();
     });
   });
 })();

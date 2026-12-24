@@ -428,7 +428,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
    la navigation dans une barre en bas, et des tailles d'appli :
    texte 14 px, titres de publication 15 px, infos 12 px, cartes serrées. */
 .topbar-marque { display: none; }
-.espace-plus { display: none; }
+.espace-plus, .bas-ecran { display: none; }
 
 @media (max-width: 760px) {
   html { font-size: 14px; }
@@ -476,14 +476,13 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .nav-plus { display: grid; place-items: center; flex: none; align-self: center; width: 46px; height: 46px; margin: 0 6px; border-radius: 50%; background: var(--plus-fond); color: var(--plus-signe); }
   .nav-plus svg { width: 22px; height: 22px; stroke-width: 2; stroke-linecap: round; }
   .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; background: var(--violet); color: var(--sur-violet); border-radius: 8px; }
-  /* Le contenu s'efface avant de passer derrière la barre */
-  .app-shell::after {
-    content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49; pointer-events: none;
-    height: calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--fondu) 45%, transparent);
-  }
+  /* Bande unie tout en bas : Safari prend sa couleur pour remplir la zone derrière ses propres
+     boutons. Il faut un vrai élément, collé au bord, avec une couleur de fond unie.
+     Au-dessus, un fondu pour que le contenu s'efface avant de passer derrière la barre. */
+  .bas-ecran { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49; height: calc(38px + env(safe-area-inset-bottom)); background-color: var(--fondu); }
+  .bas-ecran::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 46px; pointer-events: none; background: linear-gradient(to top, var(--fondu), transparent); }
   :root { --fondu: var(--page); }
   :root[data-mode=dark] { --fondu: #1c0f3a; }
-  .topbar.topbar-decollee { position: relative; }
   main.app-main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
