@@ -8,11 +8,26 @@
   root.dataset.mode = mode;
 
   // Couleur de la barre d'état du téléphone, accordée au mode.
+  // Safari garde parfois l'ancienne couleur si on change seulement la valeur : on remplace la balise.
   function barreEtat() {
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', root.dataset.mode === 'light' ? '#e7ddf9' : '#1d1730');
+    if (!m) return;
+    var n = m.cloneNode();
+    n.setAttribute('content', root.dataset.mode === 'light' ? '#e7ddf9' : '#1d1730');
+    m.replaceWith(n);
   }
   barreEtat();
+
+  // Safari récent prend la couleur de la barre collée en haut, et la garde en mémoire.
+  // On la décolle le temps de deux images pour qu'il relise la nouvelle couleur.
+  function relireBarreHaut() {
+    var t = document.querySelector('.topbar');
+    if (!t) return;
+    t.classList.add('topbar-decollee');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { t.classList.remove('topbar-decollee'); });
+    });
+  }
 
   function majBouton(b) {
     var sombre = root.dataset.mode === 'dark';
@@ -42,6 +57,7 @@
       try { localStorage.setItem(CLE, root.dataset.mode); } catch (e) {}
       majBouton(b);
       barreEtat();
+      relireBarreHaut();
     });
   });
 })();

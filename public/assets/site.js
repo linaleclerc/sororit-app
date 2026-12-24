@@ -8,9 +8,13 @@
   root.dataset.mode = mode;
 
   // Couleur de la barre d'état du téléphone, accordée au mode.
+  // Safari garde parfois l'ancienne couleur si on change seulement la valeur : on remplace la balise.
   function barreEtat() {
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', root.dataset.mode !== 'light' ? '#1d1730' : root.classList.contains('degrade') ? '#d6c3fa' : '#e7ddf9');
+    if (!m) return;
+    var n = m.cloneNode();
+    n.setAttribute('content', root.dataset.mode !== 'light' ? '#1d1730' : root.classList.contains('degrade') ? '#d6c3fa' : '#e7ddf9');
+    m.replaceWith(n);
   }
   barreEtat();
 

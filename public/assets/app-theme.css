@@ -52,8 +52,8 @@
 }
 
 /* ---------- Fond : uni en clair, violet nuit et halos en sombre ---------- */
-body { background: var(--page); }
-:root[data-mode=dark] body { background: #1c0f3a; }
+html, body { background: var(--page); }
+:root[data-mode=dark], :root[data-mode=dark] body { background: #1c0f3a; }
 .halos { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 :root[data-mode=dark] .halos { display: block; }
 .halos span { position: absolute; border-radius: 50%; filter: blur(70px); }
@@ -476,6 +476,14 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .nav-plus { display: grid; place-items: center; flex: none; align-self: center; width: 46px; height: 46px; margin: 0 6px; border-radius: 50%; background: var(--plus-fond); color: var(--plus-signe); }
   .nav-plus svg { width: 22px; height: 22px; stroke-width: 2; stroke-linecap: round; }
   .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; background: var(--violet); color: var(--sur-violet); border-radius: 8px; }
+  /* Le contenu s'efface avant de passer derrière la barre */
+  .app-shell::after {
+    content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49; pointer-events: none;
+    height: calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--fondu) 45%, transparent);
+  }
+  :root { --fondu: var(--page); }
+  :root[data-mode=dark] { --fondu: #1c0f3a; }
+  .topbar.topbar-decollee { position: relative; }
   main.app-main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
@@ -507,7 +515,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   .input-field, .textarea-field, .filter-input, .filter-select, .reply-textarea, .chat-textarea { font-size: 14px; padding: 8px 10px; }
   .btn-primary, .btn-publish, .btn-light, .btn-secondary, .btn-danger, .more-btn, .lien-bouton, .btn-parole-action, .btn-register, .btn-apply { padding: 8px 12px; font-size: 13.5px; }
   .back-link { margin-bottom: 8px; font-size: 13px; }
-  .legal-footer { padding: 14px 12px 18px; font-size: 11.5px; }
+  .pied-app { display: none; } /* ces liens sont dans Mon Espace, « Plus » */
 
   /* Bandeau d'accueil : compact */
   .accueil-bienvenue { padding: 14px 14px; gap: 12px; margin-bottom: 14px; border-radius: 10px; }
@@ -568,7 +576,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
   #listeMembres { gap: 8px; }
 
   /* Échanges */
-  .chat-container { height: calc(100vh - 176px); min-height: 360px; border-radius: 10px; }
+  .chat-container { height: calc(100vh - 312px); height: calc(100dvh - 312px); min-height: 340px; border-radius: 10px; }
   .msg { font-size: 14px; padding: 8px 11px; }
 
   /* Mon Espace et profil d'une membre */
